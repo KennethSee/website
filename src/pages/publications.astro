@@ -1,0 +1,48 @@
+---
+/**
+ * The Publications tab, grouped by year. Content lives in src/data/publications.ts.
+ */
+import Base from '../layouts/Base.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import { publications, type Publication } from '../data/publications';
+import { profile } from '../data/profile';
+
+const byYear = new Map<string, Publication[]>();
+for (const item of publications) {
+  byYear.set(item.year, [...(byYear.get(item.year) ?? []), item]);
+}
+const years = [...byYear.entries()].sort(([a], [b]) => Number(b) - Number(a));
+
+const scholar = profile.links.find((link) => link.label === 'Google Scholar' && link.url);
+---
+
+<Base active="publications" title="Publications" description={`Papers, preprints and white papers by ${profile.name}.`}>
+  <header class="page-head">
+    <h1>Publications</h1>
+    <p>
+      Papers, preprints and white papers.
+      {
+        scholar && (
+          <>
+            The full list is on <a href={scholar.url}>Google Scholar</a>.
+          </>
+        )
+      }
+    </p>
+  </header>
+
+  {
+    years.map(([year, items]) => (
+      <section class="year" aria-labelledby={`year-${year}`}>
+        <h2 class="year__label" id={`year-${year}`}>
+          {year}
+        </h2>
+        <ol class="pubs">
+          {items.map((item) => (
+            <PublicationItem item={item} />
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</Base>

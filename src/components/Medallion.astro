@@ -1,0 +1,32 @@
+---
+/**
+ * The guilloché rosette on the About tab, with your portrait in the middle.
+ * Without a portrait (src/assets/portrait.jpg) it shows your initials instead.
+ */
+import { Image } from 'astro:assets';
+import Rosette from './Rosette.astro';
+import { initialsOf, portrait } from '../lib/site';
+import { profile } from '../data/profile';
+---
+
+<figure class="medallion">
+  <Rosette id="medallion" class="medallion__art" />
+  <div class="medallion__centre">
+    {
+      portrait ? (
+        <Image
+          class="medallion__portrait"
+          src={portrait}
+          alt={`Portrait of ${profile.name}`}
+          widths={[240, 480]}
+          sizes="15rem"
+          loading="eager"
+        />
+      ) : (
+        <span class="medallion__monogram" aria-hidden="true">
+          {initialsOf(profile.name)}
+        </span>
+      )
+    }
+  </div>
+</figure>

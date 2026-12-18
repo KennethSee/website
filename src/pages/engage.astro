@@ -1,0 +1,84 @@
+---
+/**
+ * The Engage tab. Wording lives in src/data/engage.ts and src/data/profile.ts.
+ */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Rosette from '../components/Rosette.astro';
+import { engage } from '../data/engage';
+import { profile } from '../data/profile';
+
+const links = profile.links.filter((link) => link.url);
+---
+
+<Base active="engage" title="Engage" description={`Talks, teaching and advisory engagements with ${profile.name}.`}>
+  <section class="engage" aria-labelledby="engage-title">
+    <h1 class="engage__statement" id="engage-title">{engage.statement}</h1>
+
+    <ul class="kinds">
+      {
+        engage.kinds.map((kind) => (
+          <li>
+            <Icon name={kind.icon} size={22} />
+            {kind.label}
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="contact">
+      <Rosette id="watermark" class="contact__watermark" />
+      <p class="contact__label">Email</p>
+      <a class="contact__email" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <div class="contact__actions">
+        <a class="button" href={`mailto:${profile.email}`}>
+          <Icon name="mail" size={18} />
+          Write an email
+        </a>
+        <button class="button button--quiet" type="button" data-copy={profile.email} hidden>
+          <Icon name="copy" size={18} />
+          <span data-copy-label>Copy address</span>
+        </button>
+      </div>
+      <p class="contact__status visually-hidden" role="status" aria-live="polite"></p>
+    </div>
+
+    {
+      links.length > 0 && (
+        <p class="engage__links">
+          Also on{' '}
+          {links.map((link, index) => (
+            <>
+              <a href={link.url} rel="me">
+                {link.label}
+              </a>
+              {index < links.length - 2 ? ', ' : index === links.length - 2 ? ' and ' : '.'}
+            </>
+          ))}
+        </p>
+      )
+    }
+  </section>
+
+  <script is:inline>
+    (function () {
+      var button = document.querySelector('[data-copy]');
+      if (!button || !navigator.clipboard) return;
+      var label = button.querySelector('[data-copy-label]');
+      var status = document.querySelector('.contact__status');
+      var timer;
+      button.hidden = false;
+      button.addEventListener('click', function () {
+        navigator.clipboard.writeText(button.getAttribute('data-copy')).then(function () {
+          label.textContent = 'Copied';
+          status.textContent = 'Email address copied to the clipboard.';
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            label.textContent = 'Copy address';
+            status.textContent = '';
+          }, 2500);
+        });
+      });
+    })();
+  </script>
+</Base>

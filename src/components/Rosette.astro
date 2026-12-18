@@ -1,0 +1,22 @@
+---
+/**
+ * The guilloché line work on its own. Used by the medallion on the About tab
+ * and as a watermark on the Engage tab.
+ */
+import { rosette } from '../lib/guilloche';
+import { profile } from '../data/profile';
+
+interface Props {
+  /** Must differ between rosettes on the same page. */
+  id: string;
+  class?: string;
+}
+
+const { id, class: className } = Astro.props;
+const art = rosette({
+  idPrefix: id,
+  microtext: `${profile.name} ${profile.postnominals.replace(/,/g, '')}`,
+});
+---
+
+<svg class:list={['rosette', className]} viewBox="0 0 1000 1000" aria-hidden="true" focusable="false" set:html={art} />

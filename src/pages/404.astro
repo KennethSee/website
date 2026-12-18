@@ -5,16 +5,9 @@ import { withBase } from '../lib/site';
 ---
 
 <Base title="Page not found" noindex>
-  <section class="row row--intro" aria-labelledby="missing-label">
-    <div class="row__label row__label--empty"></div>
-    <div class="row__content">
-      <h1 class="intro__name" id="missing-label">Page not found</h1>
-      <p class="intro__statement">This address does not match any page on this site.</p>
-      <ul class="actions">
-        <li>
-          <a class="button" href={withBase('/')}>Go to the home page</a>
-        </li>
-      </ul>
-    </div>
-  </section>
+  <header class="page-head">
+    <h1>Page not found</h1>
+    <p>This address does not match any page on the site.</p>
+  </header>
+  <a class="button" href={withBase('/')}>Go to About</a>
 </Base>

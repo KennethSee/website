@@ -1,68 +1,41 @@
 ---
 /**
- * The frame around every page: <head>, the header with its links, and the footer.
+ * The frame around every tab: <head>, the header with the tabs, and the footer.
  */
 import '../styles/global.css';
-import plexSans from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
-import plexSerif from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2?url';
+import serifFont from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import sansFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import { profile } from '../data/profile';
-import { experience } from '../data/experience';
-import { education } from '../data/education';
-import { withBase } from '../lib/site';
+import { tabs, withBase, type TabId } from '../lib/site';
 
 interface Props {
+  /** Which tab is open. Leave out on pages that are not tabs, such as the 404 page. */
+  active?: TabId;
+  /** Page title. Defaults to your name. */
   title?: string;
   description?: string;
-  /** Set on pages that search engines should skip, such as the 404 page. */
   noindex?: boolean;
 }
 
-const {
-  title = `${profile.name}: payment systems, tokenised money and AI in finance`,
-  description = profile.description,
-  noindex = false,
-} = Astro.props;
+const { active, title, description = profile.description, noindex = false } = Astro.props;
 
+const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name}, ${profile.postnominals}`;
 const home = withBase('/');
-const homeUrl = new URL(home, Astro.site).href;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = new URL(withBase('/og.png'), Astro.site).href;
-
-const sections = [
-  { id: 'work', label: 'Work' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'education', label: 'Education' },
-  { id: 'publications', label: 'Publications' },
-  { id: 'teaching', label: 'Teaching' },
-  { id: 'contact', label: 'Contact' },
-];
+const year = new Date().getFullYear();
 
 // The two typefaces are served from this site, not from a font service.
 const fontFaces = [
-  `@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:100 700;font-display:swap;src:url("${plexSans}") format("woff2")}`,
-  `@font-face{font-family:"IBM Plex Serif";font-style:normal;font-weight:500;font-display:swap;src:url("${plexSerif}") format("woff2")}`,
+  `@font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url("${serifFont}") format("woff2-variations")}`,
+  `@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("${sansFont}") format("woff2-variations")}`,
 ].join('');
 
-// Structured summary for search engines.
-const currentJob = experience[0];
-const person = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: profile.name,
-  honorificSuffix: profile.postnominals,
-  description: profile.description,
-  url: homeUrl,
-  jobTitle: currentJob?.roles[0]?.title,
-  worksFor: currentJob ? { '@type': 'Organization', name: currentJob.org } : undefined,
-  alumniOf: education.map((degree) => ({ '@type': 'CollegeOrUniversity', name: degree.org })),
-  address: { '@type': 'PostalAddress', addressLocality: profile.location },
-  knowsLanguage: profile.languages.split(/,| and /).map((language) => language.trim()).filter(Boolean),
-  sameAs: profile.links.filter((link) => link.url).map((link) => link.url),
-};
-
-const today = new Date();
-const updated = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(today);
-const footerText = `© ${today.getFullYear()} ${profile.name}. ${profile.disclaimer} Last updated ${updated}.`;
+// Chrome and Edge load a tab in the background when the pointer rests on it,
+// so switching tabs is instant. Other browsers ignore this.
+const speculation = JSON.stringify({
+  prerender: [{ where: { selector_matches: '[data-prerender]' }, eagerness: 'moderate' }],
+});
 ---
 
 <!doctype html>
@@ -70,14 +43,14 @@ const footerText = `© ${today.getFullYear()} ${profile.name}. ${profile.disclai
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={pageUrl} />
 
     <meta property="og:type" content="profile" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:image" content={shareImage} />
@@ -85,41 +58,61 @@ const footerText = `© ${today.getFullYear()} ${profile.name}. ${profile.disclai
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <meta name="theme-color" content="#fbfcfe" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1626" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fafbfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c1715" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
 
-    <link rel="preload" href={plexSans} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={plexSerif} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={fontFaces}></style>
-
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)}></script>
+    <script is:inline type="speculationrules" set:html={speculation}></script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
-    <div class="sheet">
-      <header class="masthead">
-        <a class="masthead__name" href={home}>{profile.name}</a>
-        <nav class="masthead__nav" aria-label="Sections">
-          <ul>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href={home}>{profile.name}</a>
+        <nav class="tabs" aria-label="Sections">
+          <ul class="tabs__list">
             {
-              sections.map((section) => (
+              tabs.map((tab) => (
                 <li>
-                  <a href={`${home}#${section.id}`}>{section.label}</a>
+                  <a
+                    class="tabs__tab"
+                    href={withBase(tab.path)}
+                    data-prerender
+                    aria-current={tab.id === active ? 'page' : undefined}
+                  >
+                    {tab.label}
+                    {tab.id === active && <span class="tabs__indicator" aria-hidden="true" />}
+                  </a>
                 </li>
               ))
             }
           </ul>
         </nav>
-      </header>
+      </div>
+    </header>
 
-      <main id="content">
-        <slot />
-      </main>
+    <main id="content" class="page">
+      <slot />
+    </main>
 
-      <footer class="colophon">
-        <p>{footerText}</p>
-      </footer>
-    </div>
+    <footer class="site-footer">
+      <p>© {year} {profile.name}. {profile.disclaimer}</p>
+    </footer>
+
+    <script is:inline>
+      // On narrow screens the tab row scrolls sideways: bring the open tab into view.
+      (function () {
+        var list = document.querySelector('.tabs__list');
+        var current = list && list.querySelector('[aria-current="page"]');
+        if (!list || !current || list.scrollWidth <= list.clientWidth) return;
+        var offset = current.getBoundingClientRect().left - list.getBoundingClientRect().left;
+        list.scrollLeft = offset - (list.clientWidth - current.offsetWidth) / 2;
+      })();
+    </script>
   </body>
 </html>

@@ -1,29 +1,30 @@
 ---
 /**
- * A square tile shown beside an entry.
+ * A square tile for an organisation.
  *
  * If a file named after `slug` exists in src/assets/logos/ (nus.svg, mas.png, ...)
- * it is shown. If not, the tile shows `initials` instead, so nothing looks broken
- * while a logo is missing.
+ * it is shown on a white tile. Until then the tile shows `initials`.
  */
 import { findLogo } from '../lib/site';
 
 interface Props {
   slug?: string;
   initials: string;
+  size?: 'tiny' | 'small' | 'medium';
 }
 
-const { slug, initials } = Astro.props;
+const { slug, initials, size = 'medium' } = Astro.props;
 const src = findLogo(slug);
+const pixels = { tiny: 24, small: 36, medium: 48 }[size];
 ---
 
 {
   src ? (
-    <span class="tile">
-      <img src={src} alt="" width="44" height="44" loading="lazy" decoding="async" />
+    <span class:list={['logo', `logo--${size}`]}>
+      <img src={src} alt="" width={pixels} height={pixels} loading="lazy" decoding="async" />
     </span>
   ) : (
-    <span class="tile tile--initials" aria-hidden="true">
+    <span class:list={['logo', `logo--${size}`, 'logo--initials']} data-length={initials.length} aria-hidden="true">
       {initials}
     </span>
   )

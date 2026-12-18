@@ -1,0 +1,43 @@
+---
+/**
+ * The Work tab: themes, their projects, and each project's outputs.
+ * Content lives in src/data/work.ts.
+ */
+import Base from '../layouts/Base.astro';
+import OutputRow from '../components/OutputRow.astro';
+import { themes } from '../data/work';
+---
+
+<Base active="work" title="Work" description="Selected projects on payment systems, agentic finance and financial crime, with their papers and code.">
+  <header class="page-head">
+    <h1>Work</h1>
+    <p>Selected projects, grouped by theme, with what came out of each.</p>
+    <nav class="jump" aria-label="Themes">
+      {themes.map((theme) => <a href={`#${theme.id}`}>{theme.title}</a>)}
+    </nav>
+  </header>
+
+  {
+    themes.map((theme) => (
+      <section class="theme" id={theme.id} aria-labelledby={`${theme.id}-title`}>
+        <div class="theme__head">
+          <h2 id={`${theme.id}-title`}>{theme.title}</h2>
+          <p>{theme.summary}</p>
+        </div>
+        {theme.projects.map((project) => (
+          <article class="project">
+            <div class="project__text">
+              <h3>{project.title}</h3>
+              {project.summary && <p>{project.summary}</p>}
+            </div>
+            <ul class="outputs" aria-label={`Outputs of ${project.title}`}>
+              {project.outputs.map((output) => (
+                <OutputRow output={output} />
+              ))}
+            </ul>
+          </article>
+        ))}
+      </section>
+    ))
+  }
+</Base>

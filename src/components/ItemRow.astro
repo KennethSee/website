@@ -1,0 +1,22 @@
+---
+/**
+ * One line on the Experience tab: logo, name, detail, years.
+ */
+import Logo from './Logo.astro';
+import type { Item } from '../data/experience';
+
+interface Props {
+  item: Item;
+}
+
+const { item } = Astro.props;
+---
+
+<li class="item">
+  <Logo slug={item.logo} initials={item.initials} />
+  <div class="item__text">
+    <span class="item__name">{item.name}</span>
+    <span class="item__detail">{item.detail}</span>
+  </div>
+  {item.years && <span class="item__years">{item.years}</span>}
+</li>

@@ -1,186 +1,105 @@
 ---
 /**
- * The home page. It only arranges things: all the wording lives in src/data/.
+ * The About tab. Wording comes from src/data/; this file only arranges it.
  */
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Row from '../components/Row.astro';
-import Entry from '../components/Entry.astro';
-import Job from '../components/Job.astro';
-import PublicationItem from '../components/Publication.astro';
+import Medallion from '../components/Medallion.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
 import { profile } from '../data/profile';
-import { focusAreas } from '../data/focus';
-import { experience } from '../data/experience';
-import { education, qualifications } from '../data/education';
-import { publications } from '../data/publications';
-import { teachingIntro, topics, teaching, talks } from '../data/teaching';
-import { cvUrl } from '../lib/site';
+import { employment, education } from '../data/experience';
+import { themes } from '../data/work';
+import { withBase } from '../lib/site';
 
-// Shown in the margin beside your name if src/assets/portrait.jpg (or .png, .webp) exists.
-const portraits = import.meta.glob<{ default: ImageMetadata }>('../assets/portrait.{jpg,jpeg,png,webp,avif}', {
-  eager: true,
-});
-const portrait = Object.values(portraits)[0]?.default;
+const [current, ...earlier] = employment;
+const previously = earlier.slice(0, 2);
+const links = profile.links.filter((link) => link.url);
+const homeUrl = new URL(withBase('/'), Astro.site).href;
 
-const profileLinks = profile.links.filter((link) => link.url);
-const cvFileName = `${profile.name.replace(/\s+/g, '-')}-CV.pdf`;
+// Structured summary for search engines.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  honorificSuffix: profile.postnominals,
+  description: profile.description,
+  url: homeUrl,
+  email: `mailto:${profile.email}`,
+  jobTitle: current?.detail,
+  worksFor: current ? { '@type': 'Organization', name: current.name } : undefined,
+  alumniOf: education.map((school) => ({ '@type': 'CollegeOrUniversity', name: school.name })),
+  sameAs: links.map((link) => link.url),
+};
 ---
 
-<Base>
-  <section class="row row--intro" id="top" aria-labelledby="top-label">
-    <div class:list={['row__label', { 'row__label--empty': !portrait }]}>
+<Base active="about">
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+
+  <section class="hero" aria-labelledby="hero-name">
+    <div class="hero__text">
+      <h1 class="hero__name" id="hero-name">{profile.name}</h1>
+      <p class="hero__letters">{profile.postnominals}</p>
+      <p class="hero__statement">{profile.statement}</p>
+
       {
-        portrait && (
-          <Image
-            class="portrait"
-            src={portrait}
-            alt={`Portrait of ${profile.name}`}
-            widths={[224, 448]}
-            sizes="14rem"
-            loading="eager"
-          />
+        current && (
+          <div class="now">
+            <Logo slug={current.logo} initials={current.initials} size="small" />
+            <p>
+              <span class="now__role">{current.detail}</span>
+              <span class="now__org">{current.name}</span>
+            </p>
+          </div>
         )
       }
-    </div>
-    <div class="row__content">
-      <h1 class="intro__name" id="top-label">{profile.name}</h1>
-      <p class="intro__letters">{profile.postnominals}</p>
-      <p class="intro__statement">{profile.statement}</p>
-      <div class="intro__text">
-        {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-      <ul class="actions">
-        <li>
-          <a class="button" href={`mailto:${profile.email}`}>Email me</a>
-        </li>
+
+      {
+        previously.length > 0 && (
+          <div class="previously">
+            <span>Previously</span>
+            <ul>
+              {previously.map((job) => (
+                <li>
+                  <Logo slug={job.logo} initials={job.initials} size="tiny" />
+                  {job.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <ul class="hero__actions">
+        <li><a class="button" href={withBase('/engage/')} data-prerender>Get in touch</a></li>
         {
-          profileLinks.map((link) => (
+          links.map((link) => (
             <li>
-              <a href={link.url} rel="me">
+              <a class="text-link" href={link.url} rel="me">
                 {link.label}
               </a>
             </li>
           ))
         }
-        {
-          cvUrl && (
-            <li>
-              <a href={cvUrl} download={cvFileName}>
-                Download CV (PDF)
-              </a>
-            </li>
-          )
-        }
       </ul>
     </div>
+
+    <Medallion />
   </section>
 
-  <Row id="work" label="What I work on">
-    {focusAreas.map((area) => <Entry title={area.title} summary={area.summary} links={area.links} />)}
-  </Row>
-
-  <Row id="experience" label="Experience">
-    {experience.map((job) => <Job job={job} />)}
-  </Row>
-
-  <Row id="education" label="Education">
-    {
-      education.map((degree) => (
-        <Entry
-          title={degree.title}
-          org={degree.org}
-          place={degree.place}
-          years={degree.years}
-          summary={degree.summary}
-          logo={degree.logo}
-          initials={degree.initials}
-        />
-      ))
-    }
-  </Row>
-
-  <Row id="qualifications" label="Qualifications">
-    {
-      qualifications.map((item) => (
-        <Entry
-          title={item.title}
-          org={item.org}
-          place={item.place}
-          years={item.years}
-          summary={item.summary}
-          logo={item.logo}
-          initials={item.initials}
-        />
-      ))
-    }
-  </Row>
-
-  <Row id="publications" label="Publications">
-    {publications.map((item) => <PublicationItem item={item} />)}
-  </Row>
-
-  <Row id="teaching" label="Teaching and speaking">
-    <p>{teachingIntro}</p>
-
-    {
-      teaching.length > 0 && (
-        <>
-          <h3 class="subhead">Courses and workshops taught</h3>
-          {teaching.map((course) => (
-            <Entry
-              heading="h4"
-              title={course.title}
-              org={course.org}
-              place={course.place}
-              years={course.years}
-              summary={course.summary}
-              logo={course.logo}
-              initials={course.initials}
-            />
-          ))}
-        </>
-      )
-    }
-
-    {
-      talks.length > 0 && (
-        <>
-          <h3 class="subhead">Talks and panels</h3>
-          {talks.map((talk) => (
-            <Entry
-              heading="h4"
-              title={talk.title}
-              org={talk.event}
-              years={talk.year}
-              links={[{ label: 'Slides or recording', url: talk.url }]}
-            />
-          ))}
-        </>
-      )
-    }
-
-    <h3 class="subhead">Topics I cover</h3>
-    {topics.map((topic) => <Entry heading="h4" title={topic.title} summary={topic.summary} />)}
-  </Row>
-
-  <Row id="contact" label="Contact">
-    <p>For advisory work, guest lectures, workshops or speaking invitations, email me.</p>
-    <a class="contact__email" href={`mailto:${profile.email}`}>{profile.email}</a>
-    {
-      profileLinks.length > 0 && (
-        <ul class="links">
-          {profileLinks.map((link) => (
-            <li>
-              <a href={link.url} rel="me">
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    <p class="note">
-      Based in {profile.location}. I work in {profile.languages}.
-    </p>
-  </Row>
+  <section class="focus" aria-labelledby="focus-title">
+    <h2 class="section-title" id="focus-title">Focus</h2>
+    <ul class="focus__list">
+      {
+        themes.map((theme) => (
+          <li>
+            <a class="focus__row" href={withBase(`/work/#${theme.id}`)} data-prerender>
+              <span class="focus__title">{theme.title}</span>
+              <span class="focus__projects">{theme.projects.map((project) => project.title).join(', ')}</span>
+              <Icon name="chevron" class="focus__chevron" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Base>
