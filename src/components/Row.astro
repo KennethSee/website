@@ -1,0 +1,21 @@
+---
+/**
+ * One band of the page: the section name in the margin, its content to the
+ * right of the red rule.
+ */
+interface Props {
+  id: string;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+---
+
+<section class="row" id={id} aria-labelledby={`${id}-label`}>
+  <div class="row__label">
+    <h2 id={`${id}-label`}>{label}</h2>
+  </div>
+  <div class="row__content">
+    <slot />
+  </div>
+</section>

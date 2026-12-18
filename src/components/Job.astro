@@ -1,0 +1,34 @@
+---
+/**
+ * One employer in the Experience section: its name, each role held there with
+ * its dates flush right, and an optional summary.
+ */
+import Logo from './Logo.astro';
+import type { Employer } from '../data/experience';
+
+interface Props {
+  job: Employer;
+}
+
+const { job } = Astro.props;
+---
+
+<article class="entry job">
+  <div class="entry__tile">
+    <Logo slug={job.logo} initials={job.initials} />
+  </div>
+  <div class="job__body">
+    <h3 class="entry__title">{job.org}</h3>
+    <ul class="job__roles">
+      {
+        job.roles.map((role) => (
+          <li class="job__role">
+            <span class="job__title">{[role.title, role.place].filter(Boolean).join(', ')}</span>{' '}
+            <span class="entry__years">{role.years}</span>
+          </li>
+        ))
+      }
+    </ul>
+    {job.summary && <p class="entry__summary">{job.summary}</p>}
+  </div>
+</article>

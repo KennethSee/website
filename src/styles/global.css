@@ -1,0 +1,639 @@
+/*
+  One stylesheet for the whole site.
+
+  The page is laid out like a ledger sheet: a narrow margin column for section
+  names, a double red rule, then the entries, with years set flush right the way
+  amounts are. Colours, fonts and the column widths are all set in the first
+  block below.
+*/
+
+/* ---------- Settings ---------- */
+
+:root {
+  color-scheme: light dark;
+
+  --paper: #fbfcfe; /* page background */
+  --tile: #ffffff; /* background behind logos */
+  --wash: #edf1f8; /* background of the initials shown when a logo is missing */
+  --ink: #16203a; /* main text: blue-black */
+  --ink-2: #47526c; /* secondary text */
+  --ink-3: #5f6a84; /* years and small print */
+  --line: #cfd9ea; /* pale blue ledger lines */
+  --margin: #d6504c; /* the red margin rule */
+  --link: #1f3fb0;
+  --on-link: #ffffff; /* text on a filled button */
+
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+
+  --label-w: 13rem; /* width of the margin column */
+  --gutter: 3.5rem; /* gap that the red rule runs down */
+  --pad-l: clamp(1.25rem, 4vw, 2.5rem);
+  --pad-r: clamp(1.25rem, 4vw, 2.5rem);
+  --rule-x: calc(var(--pad-l) + var(--label-w) + var(--gutter) / 2 - 3px);
+  --header-h: 3.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1626;
+    --tile: #f4f6fb;
+    --wash: #1b2540;
+    --ink: #e8ecf6;
+    --ink-2: #b7c0d6;
+    --ink-3: #98a3bd;
+    --line: #27334f;
+    --margin: #b9504d;
+    --link: #a9bcff;
+    --on-link: #0f1626;
+  }
+}
+
+/* Phones and narrow windows: one column, with the rule in the left margin. */
+@media (max-width: 52rem) {
+  :root {
+    --label-w: 0rem;
+    --gutter: 0rem;
+    --pad-l: 2.25rem;
+    --pad-r: 1.25rem;
+    --rule-x: 0.9rem;
+  }
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--pad-l);
+  top: -4rem;
+  z-index: 20;
+  padding: 0.5rem 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* ---------- The sheet and its red rule ---------- */
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-left: var(--pad-l);
+  padding-right: var(--pad-r);
+}
+
+.sheet::before,
+.masthead::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--rule-x);
+  width: 5px;
+  border-inline: 1px solid var(--margin);
+  pointer-events: none;
+}
+
+main {
+  flex: 1;
+}
+
+/* ---------- Header ---------- */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  align-items: center;
+  min-height: var(--header-h);
+  margin-left: calc(-1 * var(--pad-l));
+  margin-right: calc(-1 * var(--pad-r));
+  padding-left: var(--pad-l);
+  padding-right: var(--pad-r);
+  background: var(--paper);
+}
+
+/* The line under the header, kept the same length as the lines between sections. */
+.masthead::after {
+  content: '';
+  position: absolute;
+  left: var(--pad-l);
+  right: var(--pad-r);
+  bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.masthead__name {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.masthead__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.75rem;
+  row-gap: 0.25rem;
+}
+
+.masthead__nav a {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.masthead__nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ---------- Rows: margin label on the left, entries on the right ---------- */
+
+.row {
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  padding-block: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.row--intro {
+  padding-block: 4rem 3.25rem;
+  border-top: 0;
+}
+
+.row__label {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+  align-self: start;
+}
+
+.row__label h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.row__content {
+  min-width: 0;
+}
+
+.row__content > p {
+  max-width: 40rem;
+}
+
+.row__content > p + p {
+  margin-top: 0.9rem;
+}
+
+/* ---------- Introduction ---------- */
+
+.portrait {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.intro__name {
+  font-family: var(--serif);
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+.intro__letters {
+  margin-top: 0.6rem;
+  color: var(--ink-2);
+  font-size: 1.125rem;
+}
+
+.intro__statement {
+  max-width: 34rem;
+  margin-top: 2rem;
+  font-size: clamp(1.3rem, 2.4vw, 1.625rem);
+  line-height: 1.35;
+}
+
+.intro__text {
+  max-width: 40rem;
+  margin-top: 1.5rem;
+  color: var(--ink-2);
+}
+
+.intro__text p + p {
+  margin-top: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border-radius: 3px;
+  background: var(--link);
+  color: var(--on-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- Entries ---------- */
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'body years';
+  column-gap: 2rem;
+  padding-block: 1.25rem;
+}
+
+.entry--logo {
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  grid-template-areas: 'tile body years';
+  column-gap: 1rem;
+}
+
+.entry:first-child {
+  padding-top: 0;
+}
+
+.entry:last-child {
+  padding-bottom: 0;
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--line);
+}
+
+.entry__tile {
+  grid-area: tile;
+}
+
+.entry__body {
+  grid-area: body;
+  max-width: 40rem;
+}
+
+.entry--logo .entry__body {
+  max-width: 36.25rem;
+}
+
+/* An employer: name, then one line per role with its dates flush right. */
+.job {
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  grid-template-areas: 'tile body';
+  column-gap: 1rem;
+}
+
+.job__body {
+  grid-area: body;
+  min-width: 0;
+}
+
+.job__role {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 2rem;
+  align-items: baseline;
+}
+
+.job__title {
+  max-width: 36.25rem;
+  color: var(--ink-2);
+}
+
+.job .entry__years {
+  grid-area: auto;
+  padding-top: 0;
+}
+
+.job .entry__summary {
+  max-width: 36.25rem;
+}
+
+.entry__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.entry__org,
+.entry__meta {
+  color: var(--ink-2);
+}
+
+.entry__summary {
+  margin-top: 0.45rem;
+}
+
+.entry__meta {
+  margin-top: 0.2rem;
+  font-size: 0.9375rem;
+}
+
+.entry__meta strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.entry__years {
+  grid-area: years;
+  min-width: 6.5rem;
+  padding-top: 0.1rem;
+  color: var(--ink-3);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  margin-top: 0.55rem;
+  font-size: 0.9375rem;
+}
+
+/* ---------- Logo tiles ---------- */
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--tile);
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  object-fit: contain;
+}
+
+.tile--initials {
+  background: var(--wash);
+  color: var(--ink-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ---------- Small pieces ---------- */
+
+.subhead {
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+  font-family: var(--serif);
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.subhead:first-child {
+  margin-top: 0;
+}
+
+.subhead + .entry {
+  padding-top: 0;
+}
+
+.note {
+  max-width: 40rem;
+  margin-top: 1.25rem;
+  color: var(--ink-2);
+}
+
+.contact__email {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Footer ---------- */
+
+.colophon {
+  padding-block: 1.75rem 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.colophon p {
+  margin-left: calc(var(--label-w) + var(--gutter));
+  max-width: 40rem;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 52rem) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  .masthead {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.4rem;
+    padding-block: 0.9rem;
+  }
+
+  .masthead__nav ul {
+    column-gap: 1.25rem;
+  }
+
+  .row,
+  .row--intro {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 2.25rem;
+  }
+
+  .row__label {
+    position: static;
+    margin-bottom: 1.25rem;
+  }
+
+  .row__label--empty {
+    display: none;
+  }
+
+  .row__label h2 {
+    font-size: 1.25rem;
+  }
+
+  .portrait {
+    width: 7rem;
+  }
+
+  /* Years move above the title, the way a date leads a ledger line. */
+  .entry {
+    grid-template-areas:
+      'years'
+      'body';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry--logo {
+    grid-template-areas:
+      'tile years'
+      'tile body';
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+  }
+
+  .entry__years {
+    min-width: 0;
+    padding-top: 0;
+    margin-bottom: 0.15rem;
+    text-align: left;
+  }
+
+  .job {
+    grid-template-areas: 'tile body';
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+  }
+
+  .job__role {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .job__role + .job__role {
+    margin-top: 0.35rem;
+  }
+
+  .job .entry__years {
+    margin-bottom: 0;
+  }
+}
+
+/* ---------- Print: the page doubles as a CV ---------- */
+
+@media print {
+  :root {
+    --paper: #ffffff;
+    --tile: #ffffff;
+    --wash: #f0f0f0;
+    --ink: #000000;
+    --ink-2: #222222;
+    --ink-3: #444444;
+    --line: #bbbbbb;
+    --link: #000000;
+  }
+
+  body {
+    font-size: 10.5pt;
+  }
+
+  .masthead,
+  .skip-link,
+  .button {
+    display: none;
+  }
+
+  .row {
+    padding-block: 1.25rem;
+  }
+
+  .row__label {
+    position: static;
+  }
+
+  .entry {
+    break-inside: avoid;
+  }
+}

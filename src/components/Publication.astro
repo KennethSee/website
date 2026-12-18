@@ -1,0 +1,44 @@
+---
+/**
+ * One publication: title, authors (your name in bold), where it appeared, links.
+ */
+import { profile } from '../data/profile';
+import type { Publication } from '../data/publications';
+
+interface Props {
+  item: Publication;
+}
+
+const { item } = Astro.props;
+const links = item.links.filter((link) => link.url);
+---
+
+<article class="entry">
+  <div class="entry__body">
+    <h3 class="entry__title">{item.title}</h3>
+    <p class="entry__meta">
+      {
+        item.authors.map((author, index) => (
+          <>
+            {author === profile.name ? <strong>{author}</strong> : author}
+            {index < item.authors.length - 1 ? ', ' : ''}
+          </>
+        ))
+      }
+    </p>
+    <p class="entry__meta">{item.venue}</p>
+    {item.note && <p class="entry__meta">{item.note}</p>}
+    {
+      links.length > 0 && (
+        <ul class="links">
+          {links.map((link) => (
+            <li>
+              <a href={link.url}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+  <p class="entry__years">{item.year}</p>
+</article>
