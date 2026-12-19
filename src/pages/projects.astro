@@ -1,0 +1,61 @@
+---
+/**
+ * The Projects tab: themes, their projects, and what came out of each.
+ * Content lives in src/data/projects.ts.
+ */
+import Base from '../layouts/Base.astro';
+import OutputItem from '../components/OutputItem.astro';
+import { themes } from '../data/projects';
+import { profile } from '../data/profile';
+import { listOf } from '../lib/site';
+
+const scholar = profile.links.find((link) => link.label === 'Google Scholar' && link.url);
+const themeList = listOf(themes.map((theme) => theme.title.toLowerCase()));
+---
+
+<Base
+  active="projects"
+  title="Projects"
+  description={`${profile.name}'s projects on ${themeList}, with the papers, software and reports from each.`}
+>
+  <header class="page-head">
+    <h1>Projects</h1>
+    <p>
+      Selected work I have led or made major contributions to, grouped by theme.
+      {
+        scholar && (
+          <>
+            The full list of papers is on <a href={scholar.url}>Google Scholar</a>.
+          </>
+        )
+      }
+    </p>
+    <nav class="jump" aria-label="Themes">
+      {themes.map((theme) => <a href={`#${theme.id}`}>{theme.title}</a>)}
+    </nav>
+  </header>
+
+  {
+    themes.map((theme) => (
+      <section class="theme" id={theme.id} aria-labelledby={`${theme.id}-title`}>
+        <div class="theme__head">
+          <h2 id={`${theme.id}-title`}>{theme.title}</h2>
+          <p>{theme.summary}</p>
+        </div>
+        {theme.projects.map((project) => (
+          <article class="project">
+            <div class="project__text">
+              <h3>{project.title}</h3>
+              {project.summary && <p>{project.summary}</p>}
+            </div>
+            <ul class="outputs">
+              {project.outputs.map((output) => (
+                <OutputItem output={output} />
+              ))}
+            </ul>
+          </article>
+        ))}
+      </section>
+    ))
+  }
+</Base>

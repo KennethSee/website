@@ -1,9 +1,18 @@
 /**
- * The Experience tab: employment, education and credentials. One line each.
+ * Career, education and credentials, shown on the Bio tab. One line each.
+ * Your current role (the first entry in `employment`) is also shown on Home.
  *
  * `logo` is the file name (without extension) looked up in src/assets/logos/.
- * Until that file exists, the tile shows `initials`.
+ * Until that file exists, a small square shows `initials`.
  */
+
+/**
+ * How logos are shown, on Home and on the Bio tab:
+ * 'colour': in their own colours. In dark mode they switch to one light colour,
+ *           so dark lettering stays readable.
+ * 'ink':    every logo in the page's ink colour, in light and dark mode.
+ */
+export const logoStyle: 'colour' | 'ink' = 'colour';
 export interface Item {
   /** Shown in bold: the organisation, institution or credential. */
   name: string;
@@ -75,7 +84,7 @@ export const education: Item[] = [
     name: 'University of Pennsylvania',
     detail: 'Master of Computer and Information Technology',
     years: '2021',
-    logo: 'penn',
+    logo: 'upenn',
     initials: 'Penn',
   },
   {
@@ -103,3 +112,8 @@ export const credentials: Item[] = [
     initials: 'LF',
   },
 ];
+
+/** Finds an organisation above by its logo name, for the logos on Home. */
+export function organisation(logo: string): Item | undefined {
+  return [...employment, ...education, ...credentials].find((item) => item.logo === logo);
+}

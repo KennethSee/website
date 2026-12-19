@@ -30,6 +30,7 @@ function resolveAddress() {
 }
 
 const { site, base } = resolveAddress();
+const at = (path) => `${base.replace(/\/$/, '')}${path}`;
 
 export default defineConfig({
   site,
@@ -37,5 +38,12 @@ export default defineConfig({
   build: {
     // One page, one request: the stylesheet is small enough to ship inside the HTML.
     inlineStylesheets: 'always',
+  },
+  // Tabs from an earlier version of the site, sent to where their content is now.
+  redirects: {
+    '/work': at('/projects/'),
+    '/publications': at('/projects/'),
+    '/engage': at('/'),
+    '/experience': at('/bio/'),
   },
 });

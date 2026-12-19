@@ -1,30 +1,40 @@
 ---
 /**
- * A square tile for an organisation.
+ * An organisation's logo, sitting directly on the page.
  *
- * If a file named after `slug` exists in src/assets/logos/ (nus.svg, mas.png, ...)
- * it is shown on a white tile. Until then the tile shows `initials`.
+ * If a file named after `slug` exists in src/assets/logos/ (nus.jpg, mas.jpeg, ...)
+ * it is shown; until then a small seal with `initials` stands in.
+ * Sizes and the prepared images come from src/lib/logos.ts.
  */
-import { findLogo } from '../lib/site';
+import { findLogo, logoFile, logoLayout, LOGO_SQUARE } from '../lib/logos';
+import { logoStyle } from '../data/experience';
+import { withBase } from '../lib/site';
 
 interface Props {
   slug?: string;
   initials: string;
-  size?: 'tiny' | 'small' | 'medium';
 }
 
-const { slug, initials, size = 'medium' } = Astro.props;
-const src = findLogo(slug);
-const pixels = { tiny: 24, small: 36, medium: 48 }[size];
+const { slug, initials } = Astro.props;
+const logo = await findLogo(slug);
+const rem = (px: number) => `${(px / 16).toFixed(4)}rem`;
+const layout = logo ? logoLayout(logo) : undefined;
+const square = LOGO_SQUARE;
+const style = layout
+  ? `width:${rem(layout.width)};height:${rem(layout.height)}`
+  : `width:${rem(square)};height:${rem(square)}`;
+const colour = slug && layout && logoStyle === 'colour' ? withBase(logoFile(slug, 'colour', layout.pixels)) : '';
+const ink = slug && layout ? withBase(logoFile(slug, 'ink', layout.pixels)) : '';
 ---
 
 {
-  src ? (
-    <span class:list={['logo', `logo--${size}`]}>
-      <img src={src} alt="" width={pixels} height={pixels} loading="lazy" decoding="async" />
+  logo ? (
+    <span class:list={['logo', { 'logo--block': logo.block, 'logo--ink': !colour }]} style={style}>
+      {colour && <img class="logo__colour" src={colour} alt="" loading="lazy" decoding="async" />}
+      <span class="logo__ink" style={`-webkit-mask-image:url(${ink});mask-image:url(${ink})`} />
     </span>
   ) : (
-    <span class:list={['logo', `logo--${size}`, 'logo--initials']} data-length={initials.length} aria-hidden="true">
+    <span class="logo logo--initials" style={style} data-length={initials.length} aria-hidden="true">
       {initials}
     </span>
   )

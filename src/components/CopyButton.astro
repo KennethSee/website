@@ -1,0 +1,31 @@
+---
+/**
+ * A small "Copy" button that puts `text` on the clipboard, or your email
+ * address if `email` is set. It stays hidden in browsers that cannot copy; the
+ * script at the end of Base.astro makes it work.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  text?: string;
+  /** Copy your email address, which the script rebuilds in the browser (see src/lib/site.ts). */
+  email?: boolean;
+  /** What is copied, read out by screen readers after "Copy", for example "email address". */
+  what: string;
+}
+
+const { text = '', email = false, what } = Astro.props;
+---
+
+<button
+  class="copy"
+  type="button"
+  data-copy={text}
+  data-copy-email={email ? '' : undefined}
+  data-copy-what={what}
+  hidden
+>
+  <Icon name="copy" size={15} />
+  <span data-copy-label>Copy</span>
+  <span class="visually-hidden"> {what}</span>
+</button>

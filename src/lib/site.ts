@@ -1,6 +1,7 @@
 /**
  * Small helpers shared by the pages. Nothing here needs editing for content changes.
  */
+import { profile } from '../data/profile';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -11,32 +12,12 @@ export function withBase(path: string): string {
 
 /** The tabs, in order. `id` is what each page passes to the layout to mark itself active. */
 export const tabs = [
-  { id: 'about', label: 'About', path: '/' },
-  { id: 'work', label: 'Work', path: '/work/' },
-  { id: 'experience', label: 'Experience', path: '/experience/' },
-  { id: 'publications', label: 'Publications', path: '/publications/' },
-  { id: 'engage', label: 'Engage', path: '/engage/' },
+  { id: 'home', label: 'Home', path: '/' },
+  { id: 'projects', label: 'Projects', path: '/projects/' },
+  { id: 'bio', label: 'Bio', path: '/bio/' },
 ] as const;
 
 export type TabId = (typeof tabs)[number]['id'];
-
-/** "nus.svg" -> "nus" */
-function stem(filePath: string): string {
-  return (filePath.split('/').pop() ?? '').replace(/\.[^.]+$/, '');
-}
-
-const logoFiles = import.meta.glob<string>('../assets/logos/*.{svg,png,webp,avif,jpg,jpeg}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
-
-/** The address of the logo file saved as src/assets/logos/<slug>.*, if there is one. */
-export function findLogo(slug: string | undefined): string | undefined {
-  if (!slug) return undefined;
-  const match = Object.entries(logoFiles).find(([filePath]) => stem(filePath) === slug);
-  return match?.[1];
-}
 
 const cvFiles = import.meta.glob<string>('../assets/cv.pdf', {
   eager: true,
@@ -63,3 +44,25 @@ export function initialsOf(name: string): string {
     .join('')
     .slice(0, 3);
 }
+
+/** "Kenneth See" -> "Kenneth-See", for the names of downloaded files. */
+export function fileName(name: string): string {
+  return name.trim().replace(/\s+/g, '-');
+}
+
+/** How many words a piece of text has. Shown next to each bio. */
+export function wordCount(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+/** ['A', 'B', 'C'] -> "A, B and C" */
+export function listOf(items: string[]): string {
+  return new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(items);
+}
+
+/**
+ * Your email address, reversed and then Base64-encoded, so it never appears in
+ * the built pages, where address-harvesting bots look for it. The script at
+ * the end of Base.astro turns it back into a normal link in the visitor's browser.
+ */
+export const scrambledEmail = btoa([...`${profile.email.name}@${profile.email.domain}`].reverse().join(''));

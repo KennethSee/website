@@ -1,0 +1,124 @@
+---
+/**
+ * The Bio tab: your biography in two lengths, your photo and CV to download,
+ * then career, education and credentials.
+ * The biographies live in src/data/profile.ts; the rest in src/data/experience.ts.
+ */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ItemRow from '../components/ItemRow.astro';
+import Icon from '../components/Icon.astro';
+import CopyButton from '../components/CopyButton.astro';
+import { employment, education, credentials } from '../data/experience';
+import { profile } from '../data/profile';
+import { cvUrl, fileName, portrait, wordCount } from '../lib/site';
+
+const versions = [
+  { id: 'short', title: 'Short bio', paragraphs: [profile.bio.short] },
+  { id: 'long', title: 'Long bio', paragraphs: profile.bio.long },
+].map((version) => ({
+  ...version,
+  text: version.paragraphs.join('\n\n'),
+  words: wordCount(version.paragraphs.join(' ')),
+}));
+
+const extension = portrait ? (portrait.format === 'jpeg' ? 'jpg' : portrait.format) : '';
+const photoName = `${fileName(profile.name)}-photo.${extension}`;
+const lede = portrait
+  ? 'Short and long versions for introductions and event programmes, with a photo to go with them.'
+  : 'Short and long versions for introductions and event programmes.';
+---
+
+<Base active="bio" title="Bio" description={`${profile.name}'s biography, photo, career and education.`}>
+  <header class="page-head">
+    <h1>Bio</h1>
+    <p>{lede}</p>
+  </header>
+
+  <div class:list={['bio', { 'bio--with-side': portrait || cvUrl }]}>
+    <div class="bio__versions">
+      {
+        versions.map((version) => (
+          <section class="bio-card" aria-labelledby={`bio-${version.id}`}>
+            <div class="bio-card__head">
+              <h2 id={`bio-${version.id}`}>{version.title}</h2>
+              <span class="bio-card__count">{version.words} words</span>
+              <CopyButton text={version.text} what={version.title.toLowerCase()} />
+            </div>
+            <div class="bio-card__text">
+              {version.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    {
+      (portrait || cvUrl) && (
+        <aside class="bio__side" aria-label={portrait && cvUrl ? 'Photo and CV' : portrait ? 'Photo' : 'CV'}>
+          {portrait && (
+            <figure class="bio-photo">
+              <Image
+                class="bio-photo__image"
+                src={portrait}
+                alt={`Portrait of ${profile.name}`}
+                widths={[320, 640, 960]}
+                sizes="(max-width: 60rem) 100vw, 20rem"
+              />
+              {profile.photoCredit && <figcaption>Photo: {profile.photoCredit}</figcaption>}
+            </figure>
+          )}
+          <ul class="downloads">
+            {portrait && (
+              <li>
+                <a class="button button--quiet" href={portrait.src} download={photoName}>
+                  <Icon name="download" size={18} />
+                  Download photo
+                </a>
+                <span>
+                  {extension.toUpperCase()}, {portrait.width} × {portrait.height} px
+                </span>
+              </li>
+            )}
+            {cvUrl && (
+              <li>
+                <a class="button button--quiet" href={cvUrl} download={`${fileName(profile.name)}-CV.pdf`}>
+                  <Icon name="download" size={18} />
+                  Download CV
+                </a>
+                <span>PDF</span>
+              </li>
+            )}
+          </ul>
+        </aside>
+      )
+    }
+  </div>
+
+  <div class="experience">
+    <section aria-labelledby="career-title">
+      <h2 class="section-heading" id="career-title">Career</h2>
+      <ol class="items items--timeline">
+        {employment.map((item) => <ItemRow item={item} />)}
+      </ol>
+    </section>
+
+    <div class="experience__side">
+      <section aria-labelledby="education-title">
+        <h2 class="section-heading" id="education-title">Education</h2>
+        <ul class="items">
+          {education.map((item) => <ItemRow item={item} />)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="credentials-title">
+        <h2 class="section-heading" id="credentials-title">Credentials</h2>
+        <ul class="items">
+          {credentials.map((item) => <ItemRow item={item} />)}
+        </ul>
+      </section>
+    </div>
+  </div>
+</Base>

@@ -1,22 +1,35 @@
 # Kenneth See: personal website
 
-A small site with five tabs (About, Work, Experience, Publications, Engage), built with [Astro](https://astro.build) and published with GitHub Pages. Every tab is a plain HTML page, and there is no tracking.
+A small site with three tabs (Home, Projects, Bio), built with [Astro](https://astro.build) and published with GitHub Pages. Every tab is a plain HTML page, and there is no tracking.
+
+- **Home** says who you are in one sentence, backs it with your current role and the three sides of your work (policy, industry, research) with their logos, and lists what you work on.
+- **Projects** groups your work by theme, with the papers, software and reports from each project.
+- **Bio** has your biography in a short and a long version, each with a Copy button and a word count, your photo and CV to download, and your career, education and credentials. It is the page to send an event or course organiser.
 
 ## Change what the site says
 
 All wording lives in `src/data/`. Edit a file, save, commit and push.
 
-| Tab | Edit |
+| What | Edit |
 | --- | --- |
-| About: name, opening sentence, email, profile links | `src/data/profile.ts` |
-| Work: themes, projects and their outputs | `src/data/work.ts` |
-| Experience: employment, education, credentials | `src/data/experience.ts` |
-| Publications | `src/data/publications.ts` |
-| Engage | `src/data/engage.ts` |
+| Name, opening sentence, the three sides, email, profile links, both bios, photo credit | `src/data/profile.ts` |
+| Themes, projects, and the papers, software and reports from each | `src/data/projects.ts` |
+| Career, education, credentials | `src/data/experience.ts` |
+| Talks, panels, guest lectures and courses | `src/data/talks.ts` |
 
 Each file starts with a note on its fields. An entry is one block between `{` and `}`: copy a block, paste it where it belongs in the order, and edit the text between the quotes.
 
-The About tab fills itself in from the other files. Your current role is the first entry in `employment`, "Previously" lists the next two, and "Focus" lists the themes in `work.ts`.
+Some parts fill themselves in:
+
+- Your current role on Home is the first entry in `employment` in `experience.ts`.
+- "What I work on" on Home lists the themes in `projects.ts`.
+- "Talks and teaching" appears on Home as soon as `talks.ts` has one entry, and stays hidden while it is empty.
+- Google Scholar and ORCID links appear on Home and in the footer once you fill in their addresses in `profile.ts`.
+- On the Projects tab, your name is shown in bold wherever it appears in a list of authors. For work published under an organisation's name, such as the SAFR white paper, `role` and `note` take the place of the authors.
+
+Your email address is kept in two parts in `profile.ts` (`name` and `domain`, either side of the @). The built pages carry only a scrambled form of it, and a short script turns it back into a normal, clickable address with a Copy button when the page opens. Most address-harvesting bots read pages without running scripts, so they never see it. Visitors with scripts turned off see LinkedIn and GitHub but no email address.
+
+The bios are written in the third person so an organiser can paste them as they are. Keep the short one to about 50 words and the long one to about 150; the Bio tab shows each one's word count.
 
 ## Photo, CV and logos
 
@@ -24,9 +37,13 @@ Drop these files into `src/assets/`:
 
 | File | What it does |
 | --- | --- |
-| `portrait.jpg` (or `.png`, `.webp`) | Puts your photo in the middle of the rosette on the About tab, in place of your initials. |
-| `cv.pdf` | Adds a "Download CV" button to the Experience tab. |
-| `logos/<name>.svg` (or `.png`, `.webp`) | Fills a logo tile. The names are listed in `src/assets/logos/README.md`. |
+| `portrait.jpg` (or `.png`, `.webp`) | Your photo. It appears in the guilloché frame on Home (cropped to a circle, centred slightly above the middle), on the Bio tab with a "Download photo" button that gives organisers the full-size file, and in the image shown when the link is shared. Use a head-and-shoulders photo, at least 1200 pixels wide. |
+| `cv.pdf` | Adds a "Download CV" button to the Bio tab. |
+| `logos/<name>.png` (or `.svg`, `.jpg`, `.webp`) | Shows that organisation's logo. The names are listed in `src/assets/logos/README.md`. |
+
+Logo backgrounds and margins are removed when the site is built, so the logos sit directly on the page. To show every logo in the page's ink colour rather than its own colours, set `logoStyle` to `'ink'` in `src/data/experience.ts`.
+
+The image shown when the link is shared is made when the site is built, from `src/assets/share/`. Its lettering (your name, "PhD, FCCA", the line about your work and your role) is part of those two pictures, so it does not change when you edit `profile.ts`.
 
 ## Preview on your computer
 
@@ -37,6 +54,8 @@ npm install     # first time, and after package.json changes
 npm run dev     # then open http://localhost:4321
 ```
 
+If you added or removed a page while `npm run dev` was running, stop it (Ctrl+C) and start it again.
+
 ## Publish
 
 Commit and push to `main`. The workflow in `.github/workflows/deploy.yml` builds and publishes the site; progress shows under the **Actions** tab. Once only: on GitHub, open **Settings > Pages** and set **Source** to **GitHub Actions**.
@@ -46,16 +65,20 @@ Commit and push to `main`. The workflow in `.github/workflows/deploy.yml` builds
 | `website` | `https://kennethsee.github.io/website/` |
 | `KennethSee.github.io` | `https://kennethsee.github.io/` |
 
+Old addresses (`/work/`, `/publications/`, `/engage/`, `/experience/`) send visitors to the page that now has their content.
+
 ## How it is put together
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/` | One file per tab, plus the 404 page |
-| `src/layouts/Base.astro` | Page head, the tab bar and the footer |
-| `src/components/` | Logo tiles, the rosette, output rows, publication entries, icons |
-| `src/lib/guilloche.ts` | Draws the rosette (the banknote-style line pattern) |
+| `src/pages/` | One file per tab, the 404 page, and the share image (`og.png.ts`) |
+| `src/layouts/Base.astro` | Page head, the tab bar, the footer, and the script behind the Copy buttons |
+| `src/components/` | Logos, the photo frame, project outputs, Copy button, icons |
+| `src/lib/logos.ts`, `src/pages/logos/` | Remove each logo's background and margins, and make the logo images, when the site is built |
+| `src/lib/guilloche.ts` | Draws the guilloché frame (the banknote-style line work) round your photo |
 | `src/styles/global.css` | All styling. Colours, fonts and widths are set at the top |
-| `public/og.png` | The image shown when the link is shared |
+
+The design follows the ui-ux-pro-max guidance for an academic's page: Crimson Pro headings with Atkinson Hyperlegible Next body text, institutional navy with one gold accent, square corners and hairline borders. Both typefaces are served from this site, not from a font service.
 
 Switching tabs animates in browsers that support it (Chrome, Edge, Safari): the page cross-fades and the underline slides to the new tab. Other browsers load the page normally.
 

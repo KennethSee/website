@@ -1,11 +1,16 @@
 /**
- * Draws the guilloché rosette on the About tab: the fine interlaced line work
- * printed on banknotes. Everything is computed at build time into plain SVG.
+ * Draws the guilloché frame around the portrait on Home: the fine interlaced
+ * line work printed round the portraits on banknotes. Everything is computed
+ * at build time into plain SVG.
  *
  * Each band is one curve plus rotated copies of it, so the markup stays small.
+ * The middle of the frame (up to INNER_RADIUS) is left clear for the photo.
  */
 
 const CENTRE = 500;
+
+/** Radius of the clear middle, out of 500. Medallion.astro sizes the photo from this. */
+export const INNER_RADIUS = 330;
 
 type Point = [number, number];
 
@@ -52,10 +57,12 @@ function copies(id: string, count: number, stepDegrees: number, opacity: number)
   return `<g opacity="${opacity}">${uses}</g>`;
 }
 
+const ring = (r: number, opacity: number) => `<circle cx="${CENTRE}" cy="${CENTRE}" r="${r}" opacity="${opacity}"/>`;
+
 export interface RosetteOptions {
-  /** Prefix for element ids, so two rosettes on one page do not clash. */
+  /** Prefix for element ids, so two frames on one page do not clash. */
   idPrefix: string;
-  /** Repeated round the inner ring in very small capitals. */
+  /** Repeated round the inner edge in very small capitals, like banknote microprinting. */
   microtext: string;
 }
 
@@ -63,38 +70,34 @@ export interface RosetteOptions {
 export function rosette({ idPrefix, microtext }: RosetteOptions): string {
   const id = (name: string) => `${idPrefix}-${name}`;
 
-  const outer = { lobes: 40, copies: 9 };
-  const rope = { loops: 60, copies: 3 };
-  const inner = { lobes: 28, copies: 8 };
+  const wave = { lobes: 36, copies: 8 };
+  const rope = { loops: 72, copies: 3 };
 
   // A ring of text has to fill the circle exactly, so the phrase is repeated
   // and then stretched to the circumference.
-  const ringRadius = 268;
-  const circumference = 2 * Math.PI * ringRadius;
+  const textRadius = 345;
+  const circumference = 2 * Math.PI * textRadius;
   const phrase = `${microtext.toUpperCase()} \u2022 `;
-  const repeats = Math.max(1, Math.round(circumference / (phrase.length * 9.6)));
+  const repeats = Math.max(1, Math.round(circumference / (phrase.length * 8.8)));
   const ringText = phrase.repeat(repeats);
 
   return [
     `<defs>`,
-    `<path id="${id('outer')}" d="${waveRing(438, 30, outer.lobes, 10)}"/>`,
-    `<path id="${id('rope')}" d="${loopRing(372, 15, rope.loops, 14)}"/>`,
-    `<path id="${id('inner')}" d="${waveRing(318, 20, inner.lobes, 10)}"/>`,
-    `<path id="${id('text-ring')}" d="M${CENTRE} ${CENTRE - ringRadius} a${ringRadius} ${ringRadius} 0 1 1 0 ${2 * ringRadius} a${ringRadius} ${ringRadius} 0 1 1 0 -${2 * ringRadius}"/>`,
+    `<path id="${id('wave')}" d="${waveRing(392, 17, wave.lobes, 10)}"/>`,
+    `<path id="${id('rope')}" d="${loopRing(447, 13, rope.loops, 14)}"/>`,
+    `<path id="${id('text')}" d="M${CENTRE} ${CENTRE - textRadius} a${textRadius} ${textRadius} 0 1 1 0 ${2 * textRadius} a${textRadius} ${textRadius} 0 1 1 0 -${2 * textRadius}"/>`,
     `</defs>`,
-    `<g fill="none" stroke="currentColor" vector-effect="non-scaling-stroke">`,
-    `<circle cx="${CENTRE}" cy="${CENTRE}" r="482" opacity="0.55"/>`,
-    `<circle cx="${CENTRE}" cy="${CENTRE}" r="474" opacity="0.35"/>`,
-    copies(id('outer'), outer.copies, 360 / (outer.lobes * outer.copies), 0.9),
-    `<circle cx="${CENTRE}" cy="${CENTRE}" r="400" opacity="0.45"/>`,
+    `<g fill="none" stroke="currentColor">`,
+    ring(INNER_RADIUS + 4, 0.7),
+    ring(364, 0.45),
+    copies(id('wave'), wave.copies, 360 / (wave.lobes * wave.copies), 0.85),
+    ring(421, 0.45),
     copies(id('rope'), rope.copies, 360 / (rope.copies * rope.loops), 0.75),
-    `<circle cx="${CENTRE}" cy="${CENTRE}" r="342" opacity="0.45"/>`,
-    copies(id('inner'), inner.copies, 360 / (inner.lobes * inner.copies), 0.85),
-    `<circle cx="${CENTRE}" cy="${CENTRE}" r="292" opacity="0.5"/>`,
-    `<circle cx="${CENTRE}" cy="${CENTRE}" r="246" opacity="0.5"/>`,
+    ring(473, 0.55),
+    ring(481, 0.35),
     `</g>`,
-    `<text fill="currentColor" font-size="13" font-weight="600" opacity="0.8">`,
-    `<textPath href="#${id('text-ring')}" textLength="${round(circumference - 4)}" lengthAdjust="spacing">${ringText}</textPath>`,
+    `<text fill="currentColor" font-size="12" font-weight="600" opacity="0.8">`,
+    `<textPath href="#${id('text')}" textLength="${round(circumference - 4)}" lengthAdjust="spacing">${ringText}</textPath>`,
     `</text>`,
   ].join('');
 }

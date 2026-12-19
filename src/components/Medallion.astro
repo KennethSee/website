@@ -1,26 +1,31 @@
 ---
 /**
- * The guilloché rosette on the About tab, with your portrait in the middle.
- * Without a portrait (src/assets/portrait.jpg) it shows your initials instead.
+ * Your photo on Home, framed in guilloché line work like a banknote portrait.
+ * Without a photo (src/assets/portrait.jpg) it shows your initials instead.
  */
 import { Image } from 'astro:assets';
 import Rosette from './Rosette.astro';
+import { INNER_RADIUS } from '../lib/guilloche';
 import { initialsOf, portrait } from '../lib/site';
 import { profile } from '../data/profile';
+
+// The clear middle of the frame, as a share of the frame's width.
+const inset = `${((500 - INNER_RADIUS) / 10).toFixed(1)}%`;
 ---
 
 <figure class="medallion">
   <Rosette id="medallion" class="medallion__art" />
-  <div class="medallion__centre">
+  <div class="medallion__centre" style={`inset:${inset}`}>
     {
       portrait ? (
         <Image
           class="medallion__portrait"
           src={portrait}
           alt={`Portrait of ${profile.name}`}
-          widths={[240, 480]}
-          sizes="15rem"
+          widths={[280, 560, 840]}
+          sizes="(max-width: 45rem) 9rem, 16rem"
           loading="eager"
+          fetchpriority="high"
         />
       ) : (
         <span class="medallion__monogram" aria-hidden="true">

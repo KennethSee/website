@@ -3,10 +3,10 @@
  * The frame around every tab: <head>, the header with the tabs, and the footer.
  */
 import '../styles/global.css';
-import serifFont from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
-import sansFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import headingFont from '@fontsource-variable/crimson-pro/files/crimson-pro-latin-wght-normal.woff2?url';
+import bodyFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { profile } from '../data/profile';
-import { tabs, withBase, type TabId } from '../lib/site';
+import { scrambledEmail, tabs, withBase, type TabId } from '../lib/site';
 
 interface Props {
   /** Which tab is open. Leave out on pages that are not tabs, such as the 404 page. */
@@ -24,11 +24,12 @@ const home = withBase('/');
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const shareImage = new URL(withBase('/og.png'), Astro.site).href;
 const year = new Date().getFullYear();
+const links = profile.links.filter((link) => link.url);
 
 // The two typefaces are served from this site, not from a font service.
 const fontFaces = [
-  `@font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url("${serifFont}") format("woff2-variations")}`,
-  `@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("${sansFont}") format("woff2-variations")}`,
+  `@font-face{font-family:"Crimson Pro";font-style:normal;font-weight:200 900;font-display:swap;src:url("${headingFont}") format("woff2-variations")}`,
+  `@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url("${bodyFont}") format("woff2-variations")}`,
 ].join('');
 
 // Chrome and Edge load a tab in the background when the pointer rests on it,
@@ -58,12 +59,12 @@ const speculation = JSON.stringify({
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <meta name="theme-color" content="#fafbfa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c1715" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
 
-    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={fontFaces}></style>
     <script is:inline type="speculationrules" set:html={speculation}></script>
     <slot name="head" />
@@ -101,17 +102,74 @@ const speculation = JSON.stringify({
     </main>
 
     <footer class="site-footer">
-      <p>© {year} {profile.name}. {profile.disclaimer}</p>
+      <div class="site-footer__inner">
+        <p>© {year} {profile.name}. {profile.disclaimer}</p>
+        <ul class="site-footer__links">
+          <li data-email-row hidden>
+            <a data-email={scrambledEmail}><span data-email-text /></a>
+          </li>
+          {
+            links.map((link) => (
+              <li>
+                <a href={link.url} rel="me">
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </footer>
 
+    <!-- Announces "Copied" to screen readers. -->
+    <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+
     <script is:inline>
-      // On narrow screens the tab row scrolls sideways: bring the open tab into view.
       (function () {
+        // On narrow screens the tab row scrolls sideways: bring the open tab into view.
         var list = document.querySelector('.tabs__list');
         var current = list && list.querySelector('[aria-current="page"]');
-        if (!list || !current || list.scrollWidth <= list.clientWidth) return;
-        var offset = current.getBoundingClientRect().left - list.getBoundingClientRect().left;
-        list.scrollLeft = offset - (list.clientWidth - current.offsetWidth) / 2;
+        if (list && current && list.scrollWidth > list.clientWidth) {
+          var offset = current.getBoundingClientRect().left - list.getBoundingClientRect().left;
+          list.scrollLeft = offset - (list.clientWidth - current.offsetWidth) / 2;
+        }
+
+        // Your email address: the page carries it reversed and Base64-encoded
+        // (src/lib/site.ts). Rebuild it, fill in the links, then show them.
+        var scrambled = document.querySelector('[data-email]');
+        if (scrambled) {
+          var address = atob(scrambled.getAttribute('data-email')).split('').reverse().join('');
+          document.querySelectorAll('[data-email]').forEach(function (link) {
+            link.href = 'mailto:' + address;
+            link.querySelector('[data-email-text]').textContent = address;
+          });
+          document.querySelectorAll('[data-copy-email]').forEach(function (button) {
+            button.setAttribute('data-copy', address);
+          });
+          document.querySelectorAll('[data-email-row]').forEach(function (row) {
+            row.hidden = false;
+          });
+        }
+
+        // Copy buttons (src/components/CopyButton.astro): shown only where copying works.
+        if (!navigator.clipboard || !window.isSecureContext) return;
+        var status = document.querySelector('[data-copy-status]');
+        document.querySelectorAll('[data-copy]').forEach(function (button) {
+          var label = button.querySelector('[data-copy-label]');
+          var timer;
+          button.hidden = false;
+          button.addEventListener('click', function () {
+            navigator.clipboard.writeText(button.getAttribute('data-copy')).then(function () {
+              label.textContent = 'Copied';
+              status.textContent = 'Copied the ' + button.getAttribute('data-copy-what') + '.';
+              clearTimeout(timer);
+              timer = setTimeout(function () {
+                label.textContent = 'Copy';
+                status.textContent = '';
+              }, 2000);
+            });
+          });
+        });
       })();
     </script>
   </body>

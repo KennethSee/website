@@ -1,0 +1,74 @@
+---
+/**
+ * One output on the Projects tab: the title (linked), the authors with your
+ * name in bold (or your role, for work published without individual authors),
+ * where it appeared, and its links.
+ */
+import Icon, { type IconName } from './Icon.astro';
+import { profile } from '../data/profile';
+import type { Output, OutputKind } from '../data/projects';
+
+interface Props {
+  output: Output;
+}
+
+// One icon per kind of output: all written work looks the same, as does all software.
+const icons: Record<OutputKind, IconName> = {
+  'Conference paper': 'paper',
+  'Journal article': 'paper',
+  Preprint: 'paper',
+  'White paper': 'paper',
+  Library: 'software',
+  Talk: 'talk',
+  Dataset: 'dataset',
+};
+
+const { output } = Astro.props;
+const links = output.links.filter((link) => link.url);
+const primary = links[0];
+const authors = output.authors ?? [];
+---
+
+<li class="output">
+  <span class="output__icon"><Icon name={icons[output.kind]} /></span>
+  <div class="output__body">
+    <p class="output__title">
+      {primary ? <a href={primary.url}>{output.title}</a> : output.title}
+    </p>
+    {
+      authors.length > 0 ? (
+        <p class="output__byline">
+          {authors.map((author, index) => (
+            <>
+              {author === profile.name ? <strong>{author}</strong> : author}
+              {index < authors.length - 1 ? ', ' : ''}
+            </>
+          ))}
+        </p>
+      ) : (
+        output.role && (
+          <p class="output__byline">
+            <strong>{output.role}.</strong> {output.note}
+          </p>
+        )
+      )
+    }
+    <div class="output__foot">
+      <p class="output__where">
+        <span class="output__kind">{output.kind}</span>
+        {output.where}
+      </p>
+      {
+        links.length > 0 && (
+          <ul class="output__links">
+            {links.map((link) => (
+              <li>
+                <a href={link.url}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</li>

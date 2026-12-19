@@ -1,20 +1,27 @@
 ---
 /**
- * The About tab. Wording comes from src/data/; this file only arranges it.
+ * Home. Wording comes from src/data/; this file only arranges it.
  */
 import Base from '../layouts/Base.astro';
 import Medallion from '../components/Medallion.astro';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
+import CopyButton from '../components/CopyButton.astro';
 import { profile } from '../data/profile';
-import { employment, education } from '../data/experience';
-import { themes } from '../data/work';
-import { withBase } from '../lib/site';
+import { employment, education, organisation } from '../data/experience';
+import { themes } from '../data/projects';
+import { talks } from '../data/talks';
+import { listOf, portrait, scrambledEmail, withBase } from '../lib/site';
 
-const [current, ...earlier] = employment;
-const previously = earlier.slice(0, 2);
+const [current] = employment;
 const links = profile.links.filter((link) => link.url);
 const homeUrl = new URL(withBase('/'), Astro.site).href;
+
+// Each side's logos, with initials standing in until a logo file is added.
+const sides = profile.sides.map((side) => ({
+  ...side,
+  logos: side.logos.map((slug) => ({ slug, initials: organisation(slug)?.initials ?? slug.toUpperCase() })),
+}));
 
 // Structured summary for search engines.
 const person = {
@@ -24,15 +31,16 @@ const person = {
   honorificSuffix: profile.postnominals,
   description: profile.description,
   url: homeUrl,
-  email: `mailto:${profile.email}`,
+  image: portrait ? new URL(portrait.src, Astro.site).href : undefined,
   jobTitle: current?.detail,
   worksFor: current ? { '@type': 'Organization', name: current.name } : undefined,
   alumniOf: education.map((school) => ({ '@type': 'CollegeOrUniversity', name: school.name })),
+  knowsAbout: themes.map((theme) => theme.title),
   sameAs: links.map((link) => link.url),
 };
 ---
 
-<Base active="about">
+<Base active="home">
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
 
   <section class="hero" aria-labelledby="hero-name">
@@ -44,7 +52,7 @@ const person = {
       {
         current && (
           <div class="now">
-            <Logo slug={current.logo} initials={current.initials} size="small" />
+            <Logo slug={current.logo} initials={current.initials} />
             <p>
               <span class="now__role">{current.detail}</span>
               <span class="now__org">{current.name}</span>
@@ -53,24 +61,14 @@ const person = {
         )
       }
 
-      {
-        previously.length > 0 && (
-          <div class="previously">
-            <span>Previously</span>
-            <ul>
-              {previously.map((job) => (
-                <li>
-                  <Logo slug={job.logo} initials={job.initials} size="tiny" />
-                  {job.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
-
-      <ul class="hero__actions">
-        <li><a class="button" href={withBase('/engage/')} data-prerender>Get in touch</a></li>
+      <ul class="contact">
+        <li class="contact__email" data-email-row hidden>
+          <a data-email={scrambledEmail}>
+            <Icon name="mail" size={18} />
+            <span data-email-text />
+          </a>
+          <CopyButton email what="email address" />
+        </li>
         {
           links.map((link) => (
             <li>
@@ -86,15 +84,36 @@ const person = {
     <Medallion />
   </section>
 
-  <section class="focus" aria-labelledby="focus-title">
-    <h2 class="section-title" id="focus-title">Focus</h2>
+  <section class="sides" aria-labelledby="sides-title">
+    <h2 class="visually-hidden" id="sides-title">
+      {listOf(sides.map((side, index) => (index === 0 ? side.title : side.title.toLowerCase())))}
+    </h2>
+    <ul class="sides__list">
+      {
+        sides.map((side) => (
+          <li class="side">
+            <h3 class="side__title">{side.title}</h3>
+            <div class="side__logos">
+              {side.logos.map((logo) => (
+                <Logo slug={logo.slug} initials={logo.initials} />
+              ))}
+            </div>
+            <p class="side__text">{side.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="focus-title">
+    <h2 class="section-heading" id="focus-title">What I work on</h2>
     <ul class="focus__list">
       {
         themes.map((theme) => (
           <li>
-            <a class="focus__row" href={withBase(`/work/#${theme.id}`)} data-prerender>
+            <a class="focus__row" href={withBase(`/projects/#${theme.id}`)} data-prerender>
               <span class="focus__title">{theme.title}</span>
-              <span class="focus__projects">{theme.projects.map((project) => project.title).join(', ')}</span>
+              <span class="focus__summary">{theme.summary}</span>
               <Icon name="chevron" class="focus__chevron" />
             </a>
           </li>
@@ -102,4 +121,36 @@ const person = {
       }
     </ul>
   </section>
+
+  {
+    talks.length > 0 && (
+      <section class="section" aria-labelledby="talks-title">
+        <h2 class="section-heading" id="talks-title">Talks and teaching</h2>
+        <ul class="talks">
+          {talks.map((talk) => (
+            <li class="talk">
+              <span class="talk__year">{talk.year}</span>
+              <div class="talk__body">
+                <p class="talk__title">{talk.title}</p>
+                <p class="talk__meta">
+                  <span class="talk__kind">{talk.kind}</span> {talk.host}
+                </p>
+                {talk.links && talk.links.length > 0 && (
+                  <ul class="talk__links">
+                    {talk.links
+                      .filter((link) => link.url)
+                      .map((link) => (
+                        <li>
+                          <a href={link.url}>{link.label}</a>
+                        </li>
+                      ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </Base>
