@@ -8,29 +8,13 @@ export const profile = {
 
   /** One sentence, shown large under your name on Home. */
   statement:
-    'I work across policy, industry and research on how money moves, from payment systems to AI agents in finance.',
+    'I work across policy, industry and research on how money moves: payment systems, tokenised assets and AI agents in finance.',
 
-  /**
-   * The three sides of your work, shown under the opening sentence on Home.
-   * `logos` are file names from src/assets/logos/, the same names used in experience.ts.
-   */
-  sides: [
-    {
-      title: 'Policy',
-      logos: ['mas'],
-      text: 'Previously Assistant Director at the Monetary Authority of Singapore',
-    },
-    {
-      title: 'Industry',
-      logos: ['allvue', 'millennium', 'ubs'],
-      text: 'Business analysis and software engineering at Allvue Systems, Millennium and UBS',
-    },
-    {
-      title: 'Research',
-      logos: ['nus'],
-      text: 'PhD in Digital Financial Technology from the National University of Singapore, with papers at ICIS and AAMAS',
-    },
-  ],
+  /** One line under the opening sentence on Home, saying what you do now. */
+  now: 'Currently Principal Product Architect at the Future of Finance Institute.',
+
+  /** Optional: a line of interests outside work, shown under the story on Home after "Also:". Leave '' to hide. */
+  also: '',
 
   /**
    * Your email address in two parts: before and after the @. Kept apart so the
@@ -69,7 +53,7 @@ export const profile = {
 
   /** One or two lines for search results and link previews. */
   description:
-    'Kenneth See works across policy, industry and research on how money moves, from payment systems to AI agents in finance. Principal Product Architect at the Future of Finance Institute.',
+    'Kenneth See works across policy, industry and research on how money moves: payment systems, tokenised assets and AI agents in finance. Principal Product Architect at the Future of Finance Institute.',
 
   /** Shown in the footer. */
   disclaimer: 'Views are my own.',

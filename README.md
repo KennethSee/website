@@ -2,7 +2,7 @@
 
 A small site with three tabs (Home, Projects, Bio), built with [Astro](https://astro.build) and published with GitHub Pages. Every tab is a plain HTML page, and there is no tracking.
 
-- **Home** says who you are in one sentence, backs it with your current role and the three sides of your work (policy, industry, research) with their logos, and lists what you work on.
+- **Home** tells your story in one column: who you are in one sentence, your story as a chart of work and learning over the years with numbered chapters underneath, your areas of expertise, and selected work as cards.
 - **Projects** groups your work by theme, with the papers, software and reports from each project.
 - **Bio** has your biography in a short and a long version, each with a Copy button and a word count, your photo and CV to download, and your career, education and credentials. It is the page to send an event or course organiser.
 
@@ -12,7 +12,8 @@ All wording lives in `src/data/`. Edit a file, save, commit and push.
 
 | What | Edit |
 | --- | --- |
-| Name, opening sentence, the three sides, email, profile links, both bios, photo credit | `src/data/profile.ts` |
+| Name, opening sentence, email, profile links, both bios, photo credit | `src/data/profile.ts` |
+| "The story so far" on Home: the chapters, and the bars and points on the chart | `src/data/story.ts` |
 | Themes, projects, and the papers, software and reports from each | `src/data/projects.ts` |
 | Career, education, credentials | `src/data/experience.ts` |
 | Talks, panels, guest lectures and courses | `src/data/talks.ts` |
@@ -21,8 +22,9 @@ Each file starts with a note on its fields. An entry is one block between `{` an
 
 Some parts fill themselves in:
 
-- Your current role on Home is the first entry in `employment` in `experience.ts`.
-- "What I work on" on Home lists the themes in `projects.ts`.
+- "Areas of expertise" on Home lists the themes in `projects.ts`.
+- "Selected work" on Home shows every output in `projects.ts` that has a `featured` entry (a short name and one plain sentence). Remove `featured` from an output and its card goes.
+- An "Also:" line appears under the timeline if you fill in `also` in `profile.ts`.
 - "Talks and teaching" appears on Home as soon as `talks.ts` has one entry, and stays hidden while it is empty.
 - Google Scholar and ORCID links appear on Home and in the footer once you fill in their addresses in `profile.ts`.
 - On the Projects tab, your name is shown in bold wherever it appears in a list of authors. For work published under an organisation's name, such as the SAFR white paper, `role` and `note` take the place of the authors.

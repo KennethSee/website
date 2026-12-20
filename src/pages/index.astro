@@ -1,6 +1,7 @@
 ---
 /**
- * Home. Wording comes from src/data/; this file only arranges it.
+ * Home: who you are, your story as a short timeline, your areas of expertise
+ * and selected work. Wording comes from src/data/; this file only arranges it.
  */
 import Base from '../layouts/Base.astro';
 import Medallion from '../components/Medallion.astro';
@@ -9,18 +10,21 @@ import Icon from '../components/Icon.astro';
 import CopyButton from '../components/CopyButton.astro';
 import { profile } from '../data/profile';
 import { employment, education, organisation } from '../data/experience';
-import { themes } from '../data/projects';
+import { themes, featured } from '../data/projects';
 import { talks } from '../data/talks';
-import { listOf, portrait, scrambledEmail, withBase } from '../lib/site';
+import { chapters } from '../data/story';
+import Journey from '../components/Journey.astro';
+import { portrait, scrambledEmail, withBase } from '../lib/site';
 
 const [current] = employment;
 const links = profile.links.filter((link) => link.url);
 const homeUrl = new URL(withBase('/'), Astro.site).href;
 
-// Each side's logos, with initials standing in until a logo file is added.
-const sides = profile.sides.map((side) => ({
-  ...side,
-  logos: side.logos.map((slug) => ({ slug, initials: organisation(slug)?.initials ?? slug.toUpperCase() })),
+// Each chapter's logos, with initials standing in until a logo file is added.
+const story = chapters.map((chapter) => ({
+  ...chapter,
+  keyWork: chapter.keyWork ?? [],
+  logos: (chapter.logos ?? []).map((slug) => ({ slug, initials: organisation(slug)?.initials ?? slug.toUpperCase() })),
 }));
 
 // Structured summary for search engines.
@@ -46,34 +50,23 @@ const person = {
   <section class="hero" aria-labelledby="hero-name">
     <div class="hero__text">
       <h1 class="hero__name" id="hero-name">{profile.name}</h1>
-      <p class="hero__letters">{profile.postnominals}</p>
       <p class="hero__statement">{profile.statement}</p>
+      {profile.now && <p class="hero__now">{profile.now}</p>}
 
-      {
-        current && (
-          <div class="now">
-            <Logo slug={current.logo} initials={current.initials} />
-            <p>
-              <span class="now__role">{current.detail}</span>
-              <span class="now__org">{current.name}</span>
-            </p>
-          </div>
-        )
-      }
-
-      <ul class="contact">
-        <li class="contact__email" data-email-row hidden>
-          <a data-email={scrambledEmail}>
-            <Icon name="mail" size={18} />
-            <span data-email-text />
+      <ul class="actions">
+        <li class="actions__email" data-email-row hidden>
+          <a class="button" data-email={scrambledEmail}>
+            Email
+            <Icon name="arrow" size={18} />
           </a>
           <CopyButton email what="email address" />
         </li>
         {
           links.map((link) => (
             <li>
-              <a class="text-link" href={link.url} rel="me">
+              <a class="button button--quiet" href={link.url} rel="me">
                 {link.label}
+                <Icon name="arrow" size={18} />
               </a>
             </li>
           ))
@@ -84,43 +77,103 @@ const person = {
     <Medallion />
   </section>
 
-  <section class="sides" aria-labelledby="sides-title">
-    <h2 class="visually-hidden" id="sides-title">
-      {listOf(sides.map((side, index) => (index === 0 ? side.title : side.title.toLowerCase())))}
-    </h2>
-    <ul class="sides__list">
+  <section class="section story" aria-labelledby="story-title">
+    <h2 class="section-heading" id="story-title">The story so far</h2>
+    <Journey />
+    <ol class="chapters">
       {
-        sides.map((side) => (
-          <li class="side">
-            <h3 class="side__title">{side.title}</h3>
-            <div class="side__logos">
-              {side.logos.map((logo) => (
-                <Logo slug={logo.slug} initials={logo.initials} />
-              ))}
+        story.map((chapter, index) => (
+          <li class="chapter" data-n={index + 1}>
+            <span class="chapter__number" aria-hidden="true">
+              {index + 1}
+            </span>
+            <div class="chapter__body">
+              <h3 class="chapter__lead">{chapter.lead}</h3>
+              <p class="chapter__text">{chapter.text}</p>
+              {chapter.keyWork.length > 0 && (
+                <p class="chapter__text">
+                  Key work:{' '}
+                  {chapter.keyWork.map((item, at) => (
+                    <>
+                      <a href={item.url}>{item.label}</a>
+                      {at < chapter.keyWork.length - 1 ? ' and ' : '.'}
+                    </>
+                  ))}
+                </p>
+              )}
+              {chapter.learning && (
+                <p class="chapter__learning">
+                  <span class="chapter__tag">Learning</span> {chapter.learning}
+                </p>
+              )}
             </div>
-            <p class="side__text">{side.text}</p>
+            {chapter.logos.length > 0 && (
+              <span class="chapter__logos">
+                {chapter.logos.map((logo) => (
+                  <Logo slug={logo.slug} initials={logo.initials} />
+                ))}
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+    {
+      profile.also && (
+        <p class="story__also">
+          <strong>Also:</strong> {profile.also}
+        </p>
+      )
+    }
+  </section>
+
+  <section class="section" aria-labelledby="areas-title">
+    <h2 class="section-heading" id="areas-title">Areas of expertise</h2>
+    <ul class="areas">
+      {
+        themes.map((theme) => (
+          <li class="area">
+            <h3 class="area__title">
+              <a href={withBase(`/projects/#${theme.id}`)} data-prerender>
+                {theme.title}
+              </a>
+            </h3>
+            <p class="area__summary">{theme.summary}</p>
           </li>
         ))
       }
     </ul>
   </section>
 
-  <section class="section" aria-labelledby="focus-title">
-    <h2 class="section-heading" id="focus-title">What I work on</h2>
-    <ul class="focus__list">
-      {
-        themes.map((theme) => (
-          <li>
-            <a class="focus__row" href={withBase(`/projects/#${theme.id}`)} data-prerender>
-              <span class="focus__title">{theme.title}</span>
-              <span class="focus__summary">{theme.summary}</span>
-              <Icon name="chevron" class="focus__chevron" />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  {
+    featured.length > 0 && (
+      <section class="section" aria-labelledby="work-title">
+        <div class="section-head">
+          <h2 class="section-heading" id="work-title">
+            Selected work
+          </h2>
+          <a class="text-link" href={withBase('/projects/')} data-prerender>
+            All projects
+          </a>
+        </div>
+        <ul class="work">
+          {featured.map((output) => (
+            <li class="work-card">
+              <p class="work-card__kind">{output.kind}</p>
+              <h3 class="work-card__title">
+                <a href={output.links[0]?.url}>
+                  {output.featured?.name}
+                  <Icon name="arrow" size={18} />
+                </a>
+              </h3>
+              <p class="work-card__summary">{output.featured?.summary}</p>
+              <p class="work-card__where">{output.where}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 
   {
     talks.length > 0 && (

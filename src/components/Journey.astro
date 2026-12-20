@@ -1,0 +1,99 @@
+---
+/**
+ * The chart in "The story so far": work and learning drawn to scale over the
+ * years, with each chapter's years shaded and numbered. It is plain HTML and
+ * CSS, laid out when the site is built from src/data/story.ts.
+ */
+import { chapters, learning, milestones, span, work, type Bar } from '../data/story';
+
+const toYears = (date: string) => {
+  if (date === 'now') return toYears(span.to);
+  const [year, month] = date.split('-').map(Number);
+  return (year ?? 0) + ((month ?? 1) - 1) / 12;
+};
+const start = toYears(span.from);
+const end = toYears(span.to);
+const at = (date: string) => `${(((toYears(date) - start) / (end - start)) * 100).toFixed(2)}%`;
+const width = (from: string, to: string) =>
+  `${(((toYears(to) - toYears(from)) / (end - start)) * 100).toFixed(2)}%`;
+
+const years: number[] = [];
+for (let year = Math.ceil(start); year <= Math.floor(end); year++) years.push(year);
+
+const rows = (bars: Bar[]) => [0, 1].map((row) => bars.filter((bar) => (bar.row ?? 0) === row)).filter((row) => row.length);
+
+// Read out in place of the chart, which is a picture of what the chapters say.
+const summary = `Chart of work and learning from ${Math.ceil(start)} to now. Work: ${work.map((bar) => bar.name).join('; ')}. Learning: ${[...learning, ...milestones].map((item) => item.name).join('; ')}.`;
+---
+
+<div class="journey" role="img" aria-label={summary}>
+  <div class="journey__canvas" aria-hidden="true">
+    {
+      chapters.map((chapter, index) => (
+        <span
+          class="journey__band"
+          data-n={index + 1}
+          style={`left:${at(chapter.from)};width:${width(chapter.from, chapter.to)}`}
+        >
+          <span class="journey__number">{index + 1}</span>
+        </span>
+      ))
+    }
+
+    <div class="journey__lane journey__lane--work">
+      <span class="journey__lane-name">Work</span>
+      {
+        rows(work).map((row) => (
+          <div class="journey__row">
+            {row.map((bar) => (
+              <span
+                class:list={['journey__bar', { 'journey__bar--open': bar.to === 'now' }]}
+                style={`left:${at(bar.from)};width:${width(bar.from, bar.to)}`}
+              >
+                <span class:list={['journey__label', { 'journey__label--below': bar.label === 'below' }]}>
+                  {bar.name}
+                </span>
+              </span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="journey__lane journey__lane--learning">
+      <span class="journey__lane-name">Learning</span>
+      {
+        rows(learning).map((row) => (
+          <div class="journey__row">
+            {row.map((bar) => (
+              <span class="journey__bar" style={`left:${at(bar.from)};width:${width(bar.from, bar.to)}`}>
+                <span class:list={['journey__label', { 'journey__label--below': bar.label === 'below' }]}>
+                  {bar.name}
+                </span>
+              </span>
+            ))}
+          </div>
+        ))
+      }
+      <div class="journey__row journey__row--points">
+        {
+          milestones.map((point) => (
+            <span class="journey__point" style={`left:${at(point.at)}`}>
+              <span class="journey__label">{point.name}</span>
+            </span>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="journey__axis">
+      {
+        years.map((year) => (
+          <span class="journey__year" style={`left:${at(`${year}-01`)}`}>
+            {year}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>
