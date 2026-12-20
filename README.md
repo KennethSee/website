@@ -2,7 +2,7 @@
 
 A small site with three tabs (Home, Projects, Bio), built with [Astro](https://astro.build) and published with GitHub Pages. Every tab is a plain HTML page, and there is no tracking.
 
-- **Home** tells your story in one column: who you are in one sentence, your story as a chart of work and learning over the years with numbered chapters underneath, your areas of expertise, and selected work as cards.
+- **Home** tells your story in one column: who you are in one sentence, your story as a route map (a navy line for work and a gold line for learning, with a stop for each chapter), your areas of expertise, and selected work as cards.
 - **Projects** groups your work by theme, with the papers, software and reports from each project.
 - **Bio** has your biography in a short and a long version, each with a Copy button and a word count, your photo and CV to download, and your career, education and credentials. It is the page to send an event or course organiser.
 
@@ -13,7 +13,7 @@ All wording lives in `src/data/`. Edit a file, save, commit and push.
 | What | Edit |
 | --- | --- |
 | Name, opening sentence, email, profile links, both bios, photo credit | `src/data/profile.ts` |
-| "The story so far" on Home: the chapters, and the bars and points on the chart | `src/data/story.ts` |
+| "The story so far" on Home: each chapter's work and learning | `src/data/story.ts` |
 | Themes, projects, and the papers, software and reports from each | `src/data/projects.ts` |
 | Career, education, credentials | `src/data/experience.ts` |
 | Talks, panels, guest lectures and courses | `src/data/talks.ts` |
@@ -43,7 +43,7 @@ Drop these files into `src/assets/`:
 | `cv.pdf` | Adds a "Download CV" button to the Bio tab. |
 | `logos/<name>.png` (or `.svg`, `.jpg`, `.webp`) | Shows that organisation's logo. The names are listed in `src/assets/logos/README.md`. |
 
-Logo backgrounds and margins are removed when the site is built, so the logos sit directly on the page. To show every logo in the page's ink colour rather than its own colours, set `logoStyle` to `'ink'` in `src/data/experience.ts`.
+Logo backgrounds and margins are removed when the site is built, so the logos sit directly on the page.
 
 The image shown when the link is shared is made when the site is built, from `src/assets/share/`. Its lettering (your name, "PhD, FCCA", the line about your work and your role) is part of those two pictures, so it does not change when you edit `profile.ts`.
 

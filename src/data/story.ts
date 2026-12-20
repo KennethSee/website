@@ -1,60 +1,74 @@
 /**
- * "The story so far" on Home: a chart of your work and learning over the
- * years, with the chapters of the story underneath.
+ * "The story so far" on Home, drawn as a route map: a navy line for work and
+ * a gold line for learning, running side by side, with a stop for each
+ * chapter. Oldest first.
  *
- * Dates are written 'YYYY-MM'. Use 'now' for something still going on.
- */
-
-/** Where the chart starts and ends. */
-export const span = { from: '2015-07', to: '2027-09' };
-
-/**
- * The chapters, oldest first. The chart shades each chapter's years and
- * numbers it; the same number sits next to the chapter's text.
+ * Each chapter has:
+ * - `years` and `place`: shown small above the heading. Leave `place` '' to hide it.
  * - `lead`: a few words that name the chapter.
  * - `text`: one or two plain sentences.
  * - `keyWork`: optional links shown after "Key work:".
- * - `learning`: optional, what you studied or qualified in during those years.
  * - `logos`: optional file names from src/assets/logos/.
+ * - `learning`: the degrees and qualifications from those years, each a stop
+ *   on the gold line. `logo` is optional. Use [] for none.
+ *
+ * The gold line starts at the first chapter that has learning and ends at the
+ * last one. The navy line carries on past the last chapter, because the story does.
  */
 export interface Chapter {
-  from: string;
-  to: string;
+  years: string;
+  place: string;
   lead: string;
   text: string;
   keyWork?: { label: string; url: string }[];
-  learning?: string;
   logos?: string[];
+  learning: { what: string; where: string; logo?: string }[];
 }
 
 export const chapters: Chapter[] = [
   {
-    from: '2015-09',
-    to: '2019-07',
+    years: '2017\u20132019',
+    place: 'Cambodia and New Jersey',
     lead: 'Two ends of finance',
     text: 'Microfinance analysis for a community organisation in Cambodia, then operational risk management at UBS in Weehawken, New Jersey: the same questions about money, at very different scales.',
-    learning: 'BS in Business Administration at Northeastern University in Boston, with a spell as a visiting student at the University of Edinburgh.',
     logos: ['cvcd', 'ubs'],
+    learning: [
+      { what: 'BS in Business Administration', where: 'Northeastern University, Boston', logo: 'northeastern' },
+    ],
   },
   {
-    from: '2019-07',
-    to: '2021-06',
+    years: '2019\u20132021',
+    place: 'San Diego',
     lead: 'From finance to software',
-    text: 'Moved to the technology side: implementing investment-management software for Allvue Systems from San Diego, then writing it as a software engineer at Millennium.',
-    learning: 'ACCA, CFA Level I, and a Master of Computer and Information Technology at the University of Pennsylvania.',
+    text: 'Moved to the technology side: implementing investment-management software for Allvue Systems, then writing it as a software engineer at Millennium.',
     logos: ['allvue', 'millennium'],
+    learning: [
+      { what: 'ACCA', where: '2019', logo: 'acca' },
+      { what: 'CFA Level I', where: '2020' },
+      {
+        what: 'Master of Computer and Information Technology',
+        where: 'University of Pennsylvania, 2021',
+        logo: 'upenn',
+      },
+    ],
   },
   {
-    from: '2021-06',
-    to: '2025-09',
+    years: '2021\u20132025',
+    place: '',
     lead: 'Practice and research, side by side',
     text: 'Senior business analyst at Allvue Systems by day, while researching payment system simulation, blockchain and financial crime for a doctorate.',
-    learning: 'PhD in Digital Financial Technology at the National University of Singapore.',
-    logos: ['allvue', 'nus'],
+    logos: ['allvue'],
+    learning: [
+      {
+        what: 'PhD in Digital Financial Technology',
+        where: 'National University of Singapore, 2025',
+        logo: 'nus',
+      },
+    ],
   },
   {
-    from: '2025-09',
-    to: '2026-11',
+    years: '2025\u20132026',
+    place: 'Singapore',
     lead: 'A brief stint as a government officer',
     text: 'FinTech capability building at the Monetary Authority of Singapore, and two papers to show for it.',
     keyWork: [
@@ -68,50 +82,14 @@ export const chapters: Chapter[] = [
       },
     ],
     logos: ['mas'],
+    learning: [],
   },
   {
-    from: '2026-11',
-    to: 'now',
+    years: '2026\u2013now',
+    place: 'Singapore',
     lead: 'Now',
-    text: 'Principal Product Architect at the Future of Finance Institute in Singapore, building products that help financial institutions adopt AI and tokenisation.',
+    text: 'Principal Product Architect at the Future of Finance Institute, building products that help financial institutions adopt AI and tokenisation.',
     logos: ['ffi'],
+    learning: [],
   },
-];
-
-/**
- * The bars on the chart.
- * - `row`: 0 is the main line; 1 is a second line underneath, for something
- *   that overlaps or interrupts the main line.
- * - `label`: 'above' (the default) or 'below' the bar. Alternate them where
- *   two short bars sit close together, so the names do not collide.
- */
-export interface Bar {
-  name: string;
-  from: string;
-  to: string;
-  row?: 0 | 1;
-  label?: 'above' | 'below';
-}
-
-export const work: Bar[] = [
-  { name: 'CVCD, Cambodia', from: '2017-07', to: '2018-01' },
-  { name: 'UBS, New Jersey', from: '2018-07', to: '2019-01', label: 'below' },
-  { name: 'Allvue, San Diego', from: '2019-09', to: '2020-07' },
-  { name: 'Millennium', from: '2020-07', to: '2021-06', row: 1 },
-  { name: 'Allvue Systems', from: '2021-06', to: '2025-09' },
-  { name: 'MAS, Singapore', from: '2025-09', to: '2026-11' },
-  { name: 'FFI', from: '2026-11', to: 'now', label: 'below' },
-];
-
-export const learning: Bar[] = [
-  { name: 'Northeastern, Boston', from: '2015-09', to: '2019-05' },
-  { name: 'Penn', from: '2020-09', to: '2021-12' },
-  { name: 'NUS, Singapore', from: '2022-08', to: '2025-12' },
-];
-
-/** One-off points on the learning line: qualifications and short visits. */
-export const milestones: { name: string; at: string }[] = [
-  { name: 'Edinburgh', at: '2018-03' },
-  { name: 'ACCA', at: '2019-07' },
-  { name: 'CFA Level I', at: '2020-07' },
 ];

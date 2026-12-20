@@ -7,7 +7,6 @@
  * Sizes and the prepared images come from src/lib/logos.ts.
  */
 import { findLogo, logoFile, logoLayout, LOGO_SQUARE } from '../lib/logos';
-import { logoStyle } from '../data/experience';
 import { withBase } from '../lib/site';
 
 interface Props {
@@ -23,15 +22,13 @@ const square = LOGO_SQUARE;
 const style = layout
   ? `width:${rem(layout.width)};height:${rem(layout.height)}`
   : `width:${rem(square)};height:${rem(square)}`;
-const colour = slug && layout && logoStyle === 'colour' ? withBase(logoFile(slug, 'colour', layout.pixels)) : '';
-const ink = slug && layout ? withBase(logoFile(slug, 'ink', layout.pixels)) : '';
+const src = slug && layout ? withBase(logoFile(slug, layout.pixels)) : '';
 ---
 
 {
   logo ? (
-    <span class:list={['logo', { 'logo--block': logo.block, 'logo--ink': !colour }]} style={style}>
-      {colour && <img class="logo__colour" src={colour} alt="" loading="lazy" decoding="async" />}
-      <span class="logo__ink" style={`-webkit-mask-image:url(${ink});mask-image:url(${ink})`} />
+    <span class:list={['logo', { 'logo--block': logo.block }]} style={style}>
+      <img class="logo__colour" src={src} alt="" loading="lazy" decoding="async" />
     </span>
   ) : (
     <span class="logo logo--initials" style={style} data-length={initials.length} aria-hidden="true">

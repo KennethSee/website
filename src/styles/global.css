@@ -14,7 +14,7 @@
 /* ---------- Settings ---------- */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --paper: #f8fafc; /* page background */
   --card: #ffffff; /* cards */
@@ -31,7 +31,6 @@
   --accent-soft: #e9eef5; /* icon wells */
   --highlight: #a16207; /* the one accent: the open tab */
   --guilloche: #a16207; /* the frame round the photo */
-  --logo-ink: var(--ink-2); /* one-colour logos */
 
   --font-heading: 'Crimson Pro', 'Iowan Old Style', Georgia, serif;
   --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -52,26 +51,6 @@
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --header-h: 4.5rem;
   --radius: 0; /* Swiss style: square corners */
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0b1220;
-    --card: #111a2b;
-    --surface: #162033;
-    --surface-2: #1c2840;
-    --line: #1e293b;
-    --line-strong: #334155;
-    --ink: #e2e8f0;
-    --ink-2: #cbd5e1;
-    --ink-3: #9aa8bc;
-    --heading: #dce6f5;
-    --accent: #a3bfe3;
-    --accent-ink: #0b1220;
-    --accent-soft: #1a2540;
-    --highlight: #e0b058;
-    --guilloche: #c99a45;
-  }
 }
 
 /* ---------- Base ---------- */
@@ -478,32 +457,6 @@ a {
   height: 100%;
 }
 
-/* The one-colour version: the logo's shape, filled with the page's ink colour. */
-.logo__ink {
-  position: absolute;
-  inset: 0;
-  display: none;
-  background: var(--logo-ink);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-}
-
-.logo--ink .logo__ink {
-  display: block;
-}
-
-@media (prefers-color-scheme: dark) {
-  .logo__colour {
-    display: none;
-  }
-
-  .logo__ink {
-    display: block;
-  }
-}
-
 /* Stands in until a logo file is added. */
 .logo--initials {
   display: grid;
@@ -635,239 +588,240 @@ a {
   gap: 0.5rem 1.5rem;
 }
 
-/* The story: a chart of work and learning over the years, then its chapters. */
+/* The story, drawn as a route map: a navy line for work and a gold line for
+   learning run down the middle, with a stop for each chapter. Work sits to the
+   right of the lines and learning to the left. */
 
-.journey {
-  margin-top: 1.5rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
+.route {
+  --rail: 4.5rem; /* width of the strip the two lines run in */
+  --learn-x: 1.25rem; /* centre of the gold line, from the strip's left edge */
+  --work-x: 3.25rem; /* centre of the navy line */
+  --line: 6px;
+  --station: 1.15rem; /* how far below a stop's top its first station sits */
+  --pad: 1.5rem; /* space between the lines and the text */
+  margin-top: 1.75rem;
 }
 
-.journey__canvas {
-  position: relative;
-  min-width: 44rem;
-  padding-top: 2.4rem;
-  font-size: 0.8125rem;
-  line-height: 1.2;
-}
-
-/* Each chapter's years: a column with its number at the top. */
-.journey__band {
-  position: absolute;
-  top: 0;
-  bottom: 1.6rem;
-  border-left: 1px solid var(--line-strong);
-  transition: background-color 150ms;
-}
-
-.journey__number,
-.chapter__number {
+.route__key,
+.stop {
   display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 1px solid var(--heading);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--heading);
-  font-size: 0.8125rem;
+  grid-template-columns: minmax(0, 1fr) var(--rail) minmax(0, 1.35fr);
+}
+
+.route__key {
+  padding-bottom: 1rem;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
   font-weight: 700;
-  line-height: 1;
-  transition:
-    background-color 150ms,
-    color 150ms;
 }
 
-.journey__number {
-  margin: 0 0 0 0.4rem;
+.route__key-learn {
+  padding-right: var(--pad);
+  text-align: right;
 }
 
-.journey__lane {
-  position: relative;
-  padding: 0.5rem 0 0.25rem;
+.route__key-work {
+  padding-left: var(--pad);
 }
 
-.journey__lane + .journey__lane {
-  border-top: 1px dashed var(--line-strong);
-}
-
-.journey__lane-name {
-  position: relative;
+.route__key-learn::after,
+.route__key-work::before {
+  content: '';
   display: inline-block;
-  padding-right: 0.4rem;
-  background: var(--paper);
-  color: var(--ink-3);
-  font-weight: 700;
+  width: 1.5rem;
+  height: var(--line);
+  border-radius: 3px;
+  vertical-align: 0.12em;
 }
 
-.journey__row {
-  position: relative;
-  height: 3.1rem;
-}
-
-.journey__bar {
-  position: absolute;
-  top: 1.35rem;
-  height: 0.5rem;
-  background: var(--heading);
-  box-shadow: inset -2px 0 0 var(--paper); /* a small gap before the next bar */
-}
-
-.journey__lane--learning .journey__bar {
+.route__key-learn::after {
+  margin-left: 0.6rem;
   background: var(--highlight);
 }
 
-/* Still going on: the bar fades out to the right. */
-.journey__bar--open {
-  box-shadow: none;
-  background: linear-gradient(to right, var(--heading) 30%, transparent);
+.route__key-work::before {
+  margin-right: 0.6rem;
+  background: var(--heading);
 }
 
-.journey__label {
+/* The two lines, drawn stop by stop so each can start and end where it should. */
+
+.stop__rail {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.stop__line {
   position: absolute;
-  bottom: calc(100% + 0.25rem);
-  left: 0;
-  color: var(--ink);
-  font-weight: 600;
-  white-space: nowrap;
+  top: 0;
+  bottom: 0;
+  width: var(--line);
+  margin-left: calc(var(--line) / -2);
 }
 
-.journey__label--below {
-  top: calc(100% + 0.25rem);
+.stop__line--learn {
+  left: var(--learn-x);
+  background: var(--highlight);
+}
+
+.stop__line--work {
+  left: var(--work-x);
+  background: var(--heading);
+}
+
+.stop__line[data-state='none'] {
+  display: none;
+}
+
+.stop__line[data-state='start'] {
+  top: var(--station);
+  border-radius: 3px 3px 0 0;
+}
+
+.stop__line[data-state='end'] {
   bottom: auto;
+  height: var(--station);
 }
 
-.journey__row--points {
-  height: 2.6rem;
+/* Work: to the right of the lines, with a ringed station on the navy line. */
+
+.stop__work {
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  padding: 0 0 3.25rem var(--pad);
 }
 
-.journey__point {
-  position: absolute;
-  top: 1.2rem;
-}
-
-.journey__point::before {
+.stop__work::before,
+.stop__learning li::before {
   content: '';
   position: absolute;
-  top: 0.1rem;
-  left: -0.3rem;
-  width: 0.6rem;
-  height: 0.6rem;
-  border: 2px solid var(--highlight);
+  border-radius: 50%;
   background: var(--paper);
-  transform: rotate(45deg);
 }
 
-.journey__point .journey__label {
-  bottom: auto;
-  top: 0;
-  left: 0.75rem;
+.stop__work::before {
+  top: calc(var(--station) - 0.7rem);
+  left: calc(var(--work-x) - var(--rail) - 0.7rem);
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 5px solid var(--heading);
 }
 
-.journey__axis {
-  position: relative;
-  height: 1.6rem;
-  border-top: 1px solid var(--line-strong);
-}
-
-.journey__year {
-  position: absolute;
-  top: 0;
-  padding: 0.3rem 0 0 0.3rem;
-  border-left: 1px solid var(--line-strong);
+.stop__kicker {
   color: var(--ink-3);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+  line-height: 2.3rem;
 }
 
-/* Pointing at a chapter lights up its years on the chart. */
-.story:has(.chapter[data-n='1']:hover) .journey__band[data-n='1'],
-.story:has(.chapter[data-n='2']:hover) .journey__band[data-n='2'],
-.story:has(.chapter[data-n='3']:hover) .journey__band[data-n='3'],
-.story:has(.chapter[data-n='4']:hover) .journey__band[data-n='4'],
-.story:has(.chapter[data-n='5']:hover) .journey__band[data-n='5'],
-.story:has(.chapter[data-n='6']:hover) .journey__band[data-n='6'],
-.story:has(.chapter[data-n='7']:hover) .journey__band[data-n='7'],
-.story:has(.chapter[data-n='8']:hover) .journey__band[data-n='8'] {
-  background: var(--surface);
+.stop__kicker span {
+  color: var(--ink-2);
+  font-weight: 600;
 }
 
-.story:has(.chapter[data-n='1']:hover) .journey__band[data-n='1'] .journey__number,
-.story:has(.chapter[data-n='2']:hover) .journey__band[data-n='2'] .journey__number,
-.story:has(.chapter[data-n='3']:hover) .journey__band[data-n='3'] .journey__number,
-.story:has(.chapter[data-n='4']:hover) .journey__band[data-n='4'] .journey__number,
-.story:has(.chapter[data-n='5']:hover) .journey__band[data-n='5'] .journey__number,
-.story:has(.chapter[data-n='6']:hover) .journey__band[data-n='6'] .journey__number,
-.story:has(.chapter[data-n='7']:hover) .journey__band[data-n='7'] .journey__number,
-.story:has(.chapter[data-n='8']:hover) .journey__band[data-n='8'] .journey__number {
-  background: var(--heading);
-  color: var(--paper);
-}
-
-.chapters {
-  margin-top: 2rem;
-  border-top: 1px solid var(--line-strong);
-}
-
-.chapter {
-  display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr) minmax(0, auto);
-  column-gap: 1.25rem;
-  padding: 1.35rem 0 1.45rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.chapter__number {
-  margin-top: 0.15rem;
-}
-
-.chapter:hover .chapter__number {
-  background: var(--heading);
-  color: var(--paper);
-}
-
-.chapter__body {
-  max-width: 38rem;
-}
-
-.chapter__lead {
+.stop__lead {
   color: var(--heading);
   font-family: var(--font-heading);
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.15;
 }
 
-.chapter__text {
-  margin-top: 0.4rem;
+.stop__text {
+  margin-top: 0.5rem;
   color: var(--ink-2);
   line-height: 1.55;
 }
 
-.chapter__text a {
+.stop__text a {
   font-weight: 600;
 }
 
-.chapter__learning {
-  margin-top: 0.6rem;
-  padding-left: 0.85rem;
-  border-left: 3px solid var(--highlight);
-  color: var(--ink-2);
-  font-size: var(--text-md);
+.stop__logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1rem;
+}
+
+/* Learning: to the left, each item a smaller station on the gold line. */
+
+.stop__learning {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0 var(--pad) 2.5rem 0;
+  text-align: right;
+}
+
+.stop__learning li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-top: calc(var(--station) - 0.7rem);
+}
+
+.stop__learning li + li {
+  margin-top: 1.1rem;
+}
+
+.stop__learning li::before {
+  top: calc(var(--station) - 0.5rem);
+  right: calc(-1 * var(--pad) - var(--learn-x) - 0.5rem);
+  width: 1rem;
+  height: 1rem;
+  border: 4px solid var(--highlight);
+}
+
+.stop__what {
+  font-weight: 700;
+  line-height: 1.4rem;
+}
+
+.stop__where {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
-.chapter__tag {
-  margin-right: 0.3em;
-  color: var(--ink);
-  font-weight: 700;
+.stop__learning .logo {
+  margin-top: 0.6rem;
 }
 
-.chapter__logos {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1rem;
-  min-width: 9rem;
+/* After the last stop the navy line carries on, dashed, with an arrowhead. */
+
+.route__onward {
+  position: relative;
+  height: 2.75rem;
+  margin-top: -2.25rem;
+}
+
+.route__onward span {
+  position: absolute;
+  top: 0;
+  bottom: 0.7rem;
+  left: calc((100% - var(--rail)) * (1 / 2.35) + var(--work-x));
+  width: var(--line);
+  margin-left: calc(var(--line) / -2);
+  background: repeating-linear-gradient(to bottom, var(--heading) 0 7px, transparent 7px 13px);
+}
+
+.route__onward span::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -0.5rem;
+  border: 0.5rem solid transparent;
+  border-top: 0.7rem solid var(--heading);
+  border-bottom: 0;
+}
+
+.stop:last-child .stop__work {
+  padding-bottom: 2.75rem;
 }
 
 .story__also {
@@ -1491,14 +1445,81 @@ a {
     justify-self: start;
   }
 
-  .chapter {
-    grid-template-columns: 1.5rem minmax(0, 1fr);
+  /* The route map on a phone: both lines on the left, everything else beside them. */
+  .route {
+    --rail: 3.25rem;
+    --learn-x: 0.6rem;
+    --work-x: 2rem;
+    --pad: 0.5rem;
   }
 
-  .chapter__logos {
+  .route__key {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .route__key-learn {
+    order: 2;
+    padding: 0;
+  }
+
+  .route__key-learn::after {
+    float: left;
+    margin: 0.5em 0.6rem 0 0;
+  }
+
+  .route__key-work {
+    padding: 0;
+  }
+
+  .stop {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+  }
+
+  .stop__rail {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .stop__line--learn[data-state='start'],
+  .stop__line--learn[data-state='end'] {
+    top: 0;
+    bottom: 0;
+    height: auto;
+    border-radius: 0;
+  }
+
+  .stop:first-child .stop__line--learn {
+    border-radius: 3px 3px 0 0;
+  }
+
+  .stop__work {
     grid-column: 2;
-    justify-content: flex-start;
-    margin-top: 0.9rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .stop__learning {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0 0 2.5rem var(--pad);
+    text-align: left;
+  }
+
+  .stop__learning li {
+    align-items: flex-start;
+  }
+
+  .stop__learning li::before {
+    right: auto;
+    left: calc(var(--learn-x) - var(--rail) - var(--pad) - 0.5rem);
+  }
+
+  .stop:not(:has(.stop__learning)) .stop__work {
+    padding-bottom: 2.75rem;
+  }
+
+  .route__onward span {
+    left: var(--work-x);
   }
 
   .work {

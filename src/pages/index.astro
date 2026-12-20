@@ -13,18 +13,31 @@ import { employment, education, organisation } from '../data/experience';
 import { themes, featured } from '../data/projects';
 import { talks } from '../data/talks';
 import { chapters } from '../data/story';
-import Journey from '../components/Journey.astro';
 import { portrait, scrambledEmail, withBase } from '../lib/site';
 
 const [current] = employment;
 const links = profile.links.filter((link) => link.url);
 const homeUrl = new URL(withBase('/'), Astro.site).href;
 
-// Each chapter's logos, with initials standing in until a logo file is added.
-const story = chapters.map((chapter) => ({
+// Each chapter of the story, with where the gold (learning) line starts and stops.
+const logoOf = (slug: string) => ({ slug, initials: organisation(slug)?.initials ?? slug.toUpperCase() });
+const studied = chapters.map((chapter) => chapter.learning.length > 0);
+const firstStudy = studied.indexOf(true);
+const lastStudy = studied.lastIndexOf(true);
+const story = chapters.map((chapter, index) => ({
   ...chapter,
   keyWork: chapter.keyWork ?? [],
-  logos: (chapter.logos ?? []).map((slug) => ({ slug, initials: organisation(slug)?.initials ?? slug.toUpperCase() })),
+  logos: (chapter.logos ?? []).map(logoOf),
+  learning: chapter.learning.map((item) => ({ ...item, logo: item.logo ? logoOf(item.logo) : undefined })),
+  work: index === 0 ? 'start' : 'through',
+  learn:
+    firstStudy < 0 || index < firstStudy || index > lastStudy
+      ? 'none'
+      : index === firstStudy
+        ? 'start'
+        : index === lastStudy
+          ? 'end'
+          : 'through',
 }));
 
 // Structured summary for search engines.
@@ -79,45 +92,65 @@ const person = {
 
   <section class="section story" aria-labelledby="story-title">
     <h2 class="section-heading" id="story-title">The story so far</h2>
-    <Journey />
-    <ol class="chapters">
-      {
-        story.map((chapter, index) => (
-          <li class="chapter" data-n={index + 1}>
-            <span class="chapter__number" aria-hidden="true">
-              {index + 1}
-            </span>
-            <div class="chapter__body">
-              <h3 class="chapter__lead">{chapter.lead}</h3>
-              <p class="chapter__text">{chapter.text}</p>
-              {chapter.keyWork.length > 0 && (
-                <p class="chapter__text">
-                  Key work:{' '}
-                  {chapter.keyWork.map((item, at) => (
-                    <>
-                      <a href={item.url}>{item.label}</a>
-                      {at < chapter.keyWork.length - 1 ? ' and ' : '.'}
-                    </>
-                  ))}
-                </p>
-              )}
-              {chapter.learning && (
-                <p class="chapter__learning">
-                  <span class="chapter__tag">Learning</span> {chapter.learning}
-                </p>
-              )}
-            </div>
-            {chapter.logos.length > 0 && (
-              <span class="chapter__logos">
-                {chapter.logos.map((logo) => (
-                  <Logo slug={logo.slug} initials={logo.initials} />
-                ))}
+    <div class="route">
+      <div class="route__key" aria-hidden="true">
+        <span class="route__key-learn">Learning</span>
+        <span />
+        <span class="route__key-work">Work</span>
+      </div>
+      <ol class="route__stops">
+        {
+          story.map((chapter) => (
+            <li class="stop">
+              <span class="stop__rail" aria-hidden="true">
+                <span class="stop__line stop__line--learn" data-state={chapter.learn} />
+                <span class="stop__line stop__line--work" data-state={chapter.work} />
               </span>
-            )}
-          </li>
-        ))
-      }
-    </ol>
+              <div class="stop__work">
+                <p class="stop__kicker">
+                  {chapter.years}
+                  {chapter.place && <span> · {chapter.place}</span>}
+                </p>
+                <h3 class="stop__lead">{chapter.lead}</h3>
+                <p class="stop__text">{chapter.text}</p>
+                {chapter.keyWork.length > 0 && (
+                  <p class="stop__text">
+                    Key work:{' '}
+                    {chapter.keyWork.map((item, at) => (
+                      <>
+                        <a href={item.url}>{item.label}</a>
+                        {at < chapter.keyWork.length - 1 ? ' and ' : '.'}
+                      </>
+                    ))}
+                  </p>
+                )}
+                {chapter.logos.length > 0 && (
+                  <span class="stop__logos">
+                    {chapter.logos.map((logo) => (
+                      <Logo slug={logo.slug} initials={logo.initials} />
+                    ))}
+                  </span>
+                )}
+              </div>
+              {chapter.learning.length > 0 && (
+                <ul class="stop__learning" aria-label="Learning">
+                  {chapter.learning.map((item) => (
+                    <li>
+                      <span class="stop__what">{item.what}</span>
+                      <span class="stop__where">{item.where}</span>
+                      {item.logo && <Logo slug={item.logo.slug} initials={item.logo.initials} />}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+      <div class="route__onward" aria-hidden="true">
+        <span />
+      </div>
+    </div>
     {
       profile.also && (
         <p class="story__also">

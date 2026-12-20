@@ -21,7 +21,7 @@ How logos are prepared when the site is built (your files here are never changed
 - White, light grey or checkerboard backgrounds and empty margins are removed, so each logo sits directly on the page.
 - A logo that is a solid coloured block (MAS, Millennium, ACCA) keeps its block.
 - Logos of different shapes are sized to look balanced: wide wordmarks are drawn wider and shorter.
-- In dark mode every logo switches to one light colour, so dark lettering stays readable. To use one colour in light mode too, set `logoStyle` to `'ink'` in `src/data/experience.ts`.
+- The site has a light theme only, so logos always show in their own colours.
 
 A square mark (crest, shield or symbol) on a plain background still gives the cleanest result.
 

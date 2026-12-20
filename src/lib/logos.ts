@@ -4,9 +4,6 @@
  * - White, light grey or checkerboard backgrounds and empty margins are
  *   removed, so every logo sits directly on the page.
  * - A logo that is a solid coloured block (MAS, Millennium, ACCA) keeps its block.
- * - A one-colour version is made too, which the page tints with its own ink
- *   colour. It is used in dark mode, where dark lettering would disappear, and
- *   everywhere if logoStyle in src/data/experience.ts is set to 'ink'.
  *
  * Your files in src/assets/logos/ are never changed. Nothing here needs editing.
  */
@@ -21,11 +18,9 @@ export interface Logo {
   ratio: number;
   /** True for a logo that is a solid coloured block. */
   block: boolean;
-  /** The logo in its own colours ('colour') or the one-colour version ('ink'), `width` pixels wide, as WebP. */
-  image(kind: LogoKind, width: number): Promise<Uint8Array>;
+  /** The prepared logo in its own colours, `width` pixels wide, as WebP. */
+  image(width: number): Promise<Uint8Array>;
 }
-
-export type LogoKind = 'colour' | 'ink';
 
 /** "../assets/logos/nus.jpg" -> "nus" */
 const nameOf = (key: string) => key.slice(key.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
@@ -60,8 +55,8 @@ export function logoLayout(logo: Logo) {
 }
 
 /** The address of a prepared logo image (made by src/pages/logos/[file].ts). */
-export function logoFile(name: string, kind: LogoKind, pixels: number): string {
-  return `/logos/${name}-${kind}-${pixels}.webp`;
+export function logoFile(name: string, pixels: number): string {
+  return `/logos/${name}-${pixels}.webp`;
 }
 
 const prepared = new Map<string, Promise<Logo | undefined>>();
@@ -98,7 +93,6 @@ async function prepare(file: string): Promise<Logo | undefined> {
   const original = new Uint8Array(data);
   const px = new Uint8Array(data);
   const at = (x: number, y: number) => (y * w + x) * 4;
-  const luminance = (b: Uint8Array, i: number) => (0.2126 * b[i] + 0.7152 * b[i + 1] + 0.0722 * b[i + 2]) / 255;
 
   // How close a pixel is to white or a light grey with no colour, from 0 to 1.
   const whiteness = (i: number) => {
@@ -153,12 +147,9 @@ async function prepare(file: string): Promise<Logo | undefined> {
   ).length;
   const block = ring.length > 0 && opaque.length / ring.length > 0.85 && near / ring.length > 0.8;
 
-  // 4. The colour version, and the one-colour version: how strongly each pixel
-  //    stands out from the background (or from the block's own colour).
-  const blockLuminance = (0.2126 * blockColour[0] + 0.7152 * blockColour[1] + 0.0722 * blockColour[2]) / 255;
-  const blockRange = Math.max(blockLuminance, 1 - blockLuminance);
+  // 4. The prepared image. A solid block keeps its original pixels, including
+  //    its edge; any other logo uses the version with the background removed.
   const colour = new Uint8Array(cw * ch * 4);
-  const ink = new Uint8Array(cw * ch * 4);
   for (let y = 0; y < ch; y++) {
     for (let x = 0; x < cw; x++) {
       const i = at(x + x0, y + y0);
@@ -168,31 +159,18 @@ async function prepare(file: string): Promise<Logo | undefined> {
       colour[o + 1] = source[i + 1];
       colour[o + 2] = source[i + 2];
       colour[o + 3] = source[i + 3];
-
-      const onRim = x < inset || y < inset || x >= cw - inset || y >= ch - inset;
-      const strength = block
-        ? onRim
-          ? 0
-          : smooth(Math.abs(luminance(original, i) - blockLuminance) / blockRange, 0.15, 0.85)
-        : smooth(1 - luminance(original, i), 0.2, 0.9);
-      ink[o] = 255;
-      ink[o + 1] = 255;
-      ink[o + 2] = 255;
-      ink[o + 3] = Math.round((original[i + 3] / 255) * strength * 255);
     }
   }
 
-  const cache = new Map<string, Promise<Uint8Array>>();
-  const encode = (kind: LogoKind, width: number) => {
-    const key = `${kind}${width}`;
-    if (!cache.has(key)) {
-      const image = sharp(kind === 'ink' ? ink : colour, { raw: { width: cw, height: ch, channels: 4 } }).resize({
+  const cache = new Map<number, Promise<Uint8Array>>();
+  const encode = (width: number) => {
+    if (!cache.has(width)) {
+      const image = sharp(colour, { raw: { width: cw, height: ch, channels: 4 } }).resize({
         width: Math.max(1, Math.min(width, cw)),
       });
-      const output = kind === 'ink' ? image.webp({ lossless: true }) : image.webp({ quality: 92, alphaQuality: 100 });
-      cache.set(key, output.toBuffer());
+      cache.set(width, image.webp({ quality: 92, alphaQuality: 100 }).toBuffer());
     }
-    return cache.get(key)!;
+    return cache.get(width)!;
   };
 
   return { ratio: cw / ch, block, image: encode };

@@ -6,13 +6,6 @@
  * Until that file exists, a small square shows `initials`.
  */
 
-/**
- * How logos are shown, on Home and on the Bio tab:
- * 'colour': in their own colours. In dark mode they switch to one light colour,
- *           so dark lettering stays readable.
- * 'ink':    every logo in the page's ink colour, in light and dark mode.
- */
-export const logoStyle: 'colour' | 'ink' = 'colour';
 export interface Item {
   /** Shown in bold: the organisation, institution or credential. */
   name: string;
